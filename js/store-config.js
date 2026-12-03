@@ -10,8 +10,8 @@
     kakaoChannelUrl: '',
 
     shippingFreeFrom: 70000,
-    shippingFee: 3000,
-    shippingNotice: '3,000원 (7만원 이상 무료 · 제주 +2,000원)',
+    shippingFee: 4000,
+    shippingNotice: '4,000원 (7만원 이상 무료 · 제주 +2,000원)',
 
     bankName: '기업은행',
     bankAccountNumber: '193-121204-04-015',

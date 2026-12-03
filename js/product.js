@@ -45,7 +45,7 @@
   function getShippingFee(productAmount) {
     const freeFrom = Number(shopConfig.shippingFreeFrom) || 70000;
     const configuredFee = Number(shopConfig.shippingFee);
-    const shippingFee = Number.isFinite(configuredFee) ? configuredFee : 3000;
+    const shippingFee = Number.isFinite(configuredFee) ? configuredFee : 4000;
     return productAmount >= freeFrom ? 0 : shippingFee;
   }
 
@@ -99,11 +99,11 @@
   }
   const shippingNotice =
     shopConfig.shippingNotice ||
-    '3,000원 (7만원 이상 무료 · 제주 +2,000원)';
+    '4,000원 (7만원 이상 무료 · 제주 +2,000원)';
   setText(
     '[data-product-shipping]',
     shippingNotice,
-    '3,000원 (7만원 이상 무료 · 제주 +2,000원)',
+    '4,000원 (7만원 이상 무료 · 제주 +2,000원)',
   );
   setText('[data-product-manufacturer]', product.manufacturer);
 

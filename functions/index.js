@@ -15,7 +15,7 @@ const MAX_QUANTITY_PER_ITEM = 99;
 const PAYMENT_MODE = defineString('PAYMENT_MODE', { default: 'DISABLED' });
 const TOSS_CLIENT_KEY = defineString('TOSS_CLIENT_KEY', { default: '' });
 const TOSS_SECRET_KEY = defineSecret('TOSS_SECRET_KEY');
-const SHIPPING_FEE = 3000;
+const SHIPPING_FEE = 4000;
 const SHIPPING_FREE_FROM = 70000;
 const CARD_MINIMUM_AMOUNT = 100;
 

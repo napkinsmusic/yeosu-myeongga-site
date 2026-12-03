@@ -39,8 +39,9 @@
         cardFeePercent: Number.isFinite(Number(saved.cardFeePercent)) ? Number(saved.cardFeePercent) : 3.3,
         bankFeePerOrder: Number.isFinite(Number(saved.bankFeePerOrder)) ? Number(saved.bankFeePerOrder) : 0,
         courierCostPerOrder: Number.isFinite(Number(saved.courierCostPerOrder))
+          && Number(saved.courierCostPerOrder) !== 3000
           ? Number(saved.courierCostPerOrder)
-          : 3000,
+          : 4000,
         includeTest: saved.includeTest !== false,
         productCosts: saved.productCosts && typeof saved.productCosts === 'object'
           ? saved.productCosts
@@ -50,7 +51,7 @@
       return {
         cardFeePercent: 3.3,
         bankFeePerOrder: 0,
-        courierCostPerOrder: 3000,
+        courierCostPerOrder: 4000,
         includeTest: true,
         productCosts: {},
       };

@@ -43,7 +43,7 @@
     const shop = global.SHOP_CONFIG ?? {};
     const freeFrom = Number(shop.shippingFreeFrom) || 70000;
     const configuredFee = Number(shop.shippingFee);
-    const shippingFee = Number.isFinite(configuredFee) ? configuredFee : 3000;
+    const shippingFee = Number.isFinite(configuredFee) ? configuredFee : 4000;
     return productAmount >= freeFrom ? 0 : shippingFee;
   }
 

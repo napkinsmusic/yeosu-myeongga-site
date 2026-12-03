@@ -15,8 +15,8 @@ const products = [{
 
 const small = quoteOrder(products, [{ productId: 'soup', quantity: 1, optionId: '1pack' }]);
 assert(small.productsTotal === 32000, 'product total');
-assert(small.shippingFee === 3000, 'shipping fee');
-assert(small.paidAmount === 35000, 'paid amount');
+assert(small.shippingFee === 4000, 'shipping fee');
+assert(small.paidAmount === 36000, 'paid amount');
 
 const free = quoteOrder([{
   name: '세트',
@@ -101,6 +101,6 @@ const noStockField = quoteOrder([{
   options: [{ id: '1pack', label: '1팩', price: 32000 }],
 }], [{ productId: 'soup', quantity: 2, optionId: '1pack' }]);
 assert(noStockField.productsTotal === 64000, 'price is checked without stock');
-assert(noStockField.shippingFee === 3000, 'shipping still applies without stock');
+assert(noStockField.shippingFee === 4000, 'shipping still applies without stock');
 
 console.log('worker payment checks passed');
