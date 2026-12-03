@@ -89,7 +89,7 @@
       message.textContent = error.message || '대시보드를 불러오지 못했습니다.';
       const notice = document.querySelector('[data-dashboard-loading]');
       notice.querySelector('strong').textContent = '대시보드 조회 실패';
-      notice.querySelector('p').textContent = 'Firebase Functions 배포 상태를 확인해 주세요.';
+      notice.querySelector('p').textContent = '잠시 후 새로고침해 주세요.';
     }
   }
 

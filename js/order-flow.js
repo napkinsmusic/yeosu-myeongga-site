@@ -1,7 +1,6 @@
 (function initializeOrderFlow(global) {
   const DRAFT_KEY = 'yeosuMyeongga.orderSteps.v1';
   const LOCAL_ORDERS_KEY = 'yeosuMyeongga.localOrders.v1';
-  const LOCAL_COUNTER_KEY = 'yeosuMyeongga.localOrderCounter.v1';
   const REQUEST_OPTIONS = [
     { id: 'door', label: '문 앞에 놓아주세요' },
     { id: 'call', label: '배송 전에 연락해 주세요' },
@@ -46,30 +45,6 @@
     const configuredFee = Number(shop.shippingFee);
     const shippingFee = Number.isFinite(configuredFee) ? configuredFee : 3000;
     return productAmount >= freeFrom ? 0 : shippingFee;
-  }
-
-  function getSeoulDateKey(date = new Date()) {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Seoul',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).formatToParts(date);
-    const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-    return `${values.year}${values.month}${values.day}`;
-  }
-
-  function nextLocalOrderNumber() {
-    const dateKey = getSeoulDateKey();
-    let counters = {};
-    try {
-      counters = JSON.parse(localStorage.getItem(LOCAL_COUNTER_KEY) || '{}') || {};
-    } catch {
-      counters = {};
-    }
-    counters[dateKey] = (Number(counters[dateKey]) || 0) + 1;
-    localStorage.setItem(LOCAL_COUNTER_KEY, JSON.stringify(counters));
-    return `YM-${dateKey}-${String(counters[dateKey]).padStart(5, '0')}`;
   }
 
   function saveLocalOrder(order) {
@@ -149,6 +124,7 @@
     thanksTimer: null,
     farewellTimer: null,
     receivedOrder: null,
+    paymentConfig: null,
   };
 
   function normalizeOrderLine(line) {
@@ -549,6 +525,7 @@
     state.history = ['pay'];
     state.submitting = false;
     state.receivedOrder = null;
+    state.paymentConfig = null;
     state.returnFocus = trigger instanceof HTMLElement ? trigger : document.activeElement;
     const root = modal();
     if (!root) return;
@@ -559,6 +536,33 @@
     document.body.classList.add('no-scroll');
     state.open = true;
     focusStep('pay');
+    loadPaymentConfig();
+  }
+
+  async function loadPaymentConfig() {
+    if (state.paymentConfig) return state.paymentConfig;
+    try {
+      state.paymentConfig = await global.YEOSU_PAYMENT_SERVICE?.getConfig?.() || { mode: 'DISABLED' };
+    } catch (error) {
+      console.warn('결제 설정을 확인하지 못했습니다.', error);
+      state.paymentConfig = { mode: 'DISABLED' };
+    }
+    return state.paymentConfig;
+  }
+
+  function restoreSubmitButton(submitButton) {
+    state.submitting = false;
+    if (!submitButton) return;
+    submitButton.disabled = false;
+    submitButton.textContent = '네, 주문할게요';
+  }
+
+  function paymentErrorMessage(error) {
+    const message = String(error?.message || '').trim();
+    if (!message || message === 'internal' || message.startsWith('FirebaseError')) {
+      return '결제를 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    }
+    return message;
   }
 
   function closeCardSoon() {
@@ -808,6 +812,10 @@
   }
 
   async function copyAccountNumber() {
+    if (readDraft().paymentMethod === 'TOSS') {
+      showFarewellMessage();
+      return;
+    }
     const { accountNumber } = getBank();
     const note = $('[data-order-copy-message]');
     try {
@@ -874,10 +882,18 @@
       { label: '배송지', value: address || '-', emphasize: false },
       { label: '요청사항', value: requestLabel(draft), emphasize: false },
       { label: '배송비', value: summary.shippingFee === 0 ? '무료배송' : formatWon(summary.shippingFee), emphasize: false },
-      { label: '입금할 금액', value: formatWon(order?.pricing?.paidAmount ?? summary.paidAmount), emphasize: true },
-      { label: '은행명', value: bank.bankName, emphasize: true },
-      { label: '계좌번호', value: bank.accountNumber, emphasize: true },
-      { label: '예금주', value: bank.accountHolder, emphasize: true },
+      {
+        label: draft.paymentMethod === 'TOSS' ? '결제 금액' : '입금할 금액',
+        value: formatWon(order?.pricing?.paidAmount ?? summary.paidAmount),
+        emphasize: true,
+      },
+      ...(draft.paymentMethod === 'TOSS'
+        ? [{ label: '결제수단', value: '토스페이먼츠', emphasize: true }]
+        : [
+          { label: '은행명', value: bank.bankName, emphasize: true },
+          { label: '계좌번호', value: bank.accountNumber, emphasize: true },
+          { label: '예금주', value: bank.accountHolder, emphasize: true },
+        ]),
     ];
   }
 
@@ -1092,6 +1108,108 @@
     }
   }
 
+  async function submitTossOrder(draft, summary, submitButton) {
+    const config = await loadPaymentConfig();
+    if (config.mode !== 'TOSS' || !config.clientKey) {
+      openCardSoon();
+      restoreSubmitButton(submitButton);
+      return;
+    }
+
+    const draftFingerprint = JSON.stringify({
+      name: draft.customerName,
+      phone: draft.customerPhone,
+      zipcode: draft.zipcode,
+      address1: draft.address1,
+      address2: draft.address2,
+      request: draft.shippingRequest || '',
+      items: summary.items.map((item) => ({
+        id: item.product?.id || '',
+        option: item.option?.id || '',
+        quantity: item.quantity,
+      })),
+    });
+    try {
+      if (sessionStorage.getItem('yeosuMyeongga.tossDraft.v1') !== draftFingerprint) {
+        global.YEOSU_ORDER_SERVICE?.resetClientOrderKey?.();
+        sessionStorage.setItem('yeosuMyeongga.tossDraft.v1', draftFingerprint);
+      }
+    } catch (error) {
+      console.warn('결제 요청 구분을 저장하지 못했습니다.', error);
+    }
+
+    let order = null;
+    try {
+      if (!global.YEOSU_ORDER_SERVICE?.createOrder) {
+        throw new Error('주문 저장 기능을 불러오지 못했습니다.');
+      }
+      order = await global.YEOSU_ORDER_SERVICE.createOrder({
+        paymentMethod: 'TOSS',
+        customer: {
+          name: draft.customerName,
+          phone: draft.customerPhone,
+        },
+        shippingAddress: {
+          receiver: draft.customerName,
+          phone: draft.customerPhone,
+          zipcode: draft.zipcode,
+          address1: draft.address1,
+          address2: draft.address2,
+          request: draft.shippingRequest || '',
+        },
+        items: summary.items.map((item) => ({
+          productId: item.product?.id,
+          quantity: item.quantity,
+          optionId: item.option?.id || '',
+        })),
+      });
+    } catch (error) {
+      console.warn('카드 주문 접수에 실패했습니다.', error);
+      setError(paymentErrorMessage(error));
+      restoreSubmitButton(submitButton);
+      return;
+    }
+
+    if (!order?.orderId || !Number.isSafeInteger(order.paidAmount)) {
+      setError('결제금액을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      restoreSubmitButton(submitButton);
+      return;
+    }
+
+    if (order.paymentStatus === 'PAID' || order.orderStatus === 'PAID') {
+      global.location.assign(`./order-complete.html?orderId=${encodeURIComponent(order.orderId)}`);
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(
+        'yeosuMyeongga.clearCartOnPaid.v1',
+        state.clearCartOnSuccess ? '1' : '0',
+      );
+    } catch (error) {
+      console.warn('결제 후 장바구니 정리 표시를 저장하지 못했습니다.', error);
+    }
+
+    if (submitButton) submitButton.textContent = '결제창으로 이동하는 중';
+    try {
+      await global.YEOSU_PAYMENT_SERVICE.startTossPayment({
+        orderId: order.orderId,
+        amount: order.paidAmount,
+        orderName: order.orderName,
+        customerName: draft.customerName,
+        customerPhone: draft.customerPhone,
+      });
+    } catch (error) {
+      const code = error?.code || '';
+      if (code === 'USER_CANCEL' || code === 'PAY_PROCESS_CANCELED') {
+        setError('결제를 취소했습니다. 다시 결제할 수 있습니다.');
+      } else {
+        setError(paymentErrorMessage(error));
+      }
+      restoreSubmitButton(submitButton);
+    }
+  }
+
   async function submitOrder() {
     if (state.submitting) return;
     const draft = readDraft();
@@ -1104,7 +1222,13 @@
     }
     setError('');
 
+    const paymentMethod = draft.paymentMethod === 'TOSS' ? 'TOSS' : 'BANK';
+    if (paymentMethod === 'TOSS') {
+      await submitTossOrder(draft, summary, submitButton);
+      return;
+    }
     const orderInput = {
+      paymentMethod,
       customer: {
         name: draft.customerName,
         phone: draft.customerPhone,
@@ -1118,63 +1242,108 @@
         request: draft.shippingRequest || '',
       },
       items: summary.items.map((item) => ({
-        productId: item.product.id,
-        optionId: item.option?.id || null,
+        productId: item.product?.id,
+        productName: item.productName,
+        optionId: item.option?.id || '',
+        optionLabel: item.optionLabel,
         quantity: item.quantity,
+        price: item.unitPrice,
       })),
+      pricing: {
+        productsTotal: summary.productsTotal,
+        shippingFee: summary.shippingFee,
+        paidAmount: summary.paidAmount,
+      },
     };
 
     let order = null;
-    try {
-      if (global.YEOSU_ORDER_SERVICE?.createOrder) {
+    let saveError = null;
+    for (let attempt = 0; attempt < 2 && !order?.orderNumber; attempt += 1) {
+      try {
+        if (!global.YEOSU_ORDER_SERVICE?.createOrder) {
+          throw new Error('주문 저장 기능을 불러오지 못했습니다.');
+        }
         order = await global.YEOSU_ORDER_SERVICE.createOrder(orderInput);
+      } catch (error) {
+        saveError = error;
+        console.warn('서버 주문 접수에 실패했습니다.', error);
+        if (attempt === 0) {
+          await new Promise((resolve) => global.setTimeout(resolve, 700));
+        }
       }
-    } catch (error) {
-      console.warn('서버 주문 접수에 실패해 로컬로 저장합니다.', error);
     }
 
     if (!order?.orderNumber) {
-      order = saveLocalOrder({
-        orderId: global.crypto?.randomUUID?.() || `local-${Date.now()}`,
-        orderNumber: nextLocalOrderNumber(),
-        orderStatus: 'PENDING_PAYMENT',
-        status: 'PENDING_PAYMENT',
-        ...orderInput,
-        items: summary.items.map((item) => ({
-          productId: item.product.id,
-          productName: item.productName,
-          optionId: item.option?.id || '',
-          optionLabel: item.optionLabel,
-          quantity: item.quantity,
-          price: item.unitPrice,
-          subtotal: item.subtotal,
-        })),
-        pricing: {
-          productsTotal: summary.productsTotal,
-          shippingFee: summary.shippingFee,
-          discount: 0,
-          paidAmount: summary.paidAmount,
-        },
-        createdAt: Date.now(),
-      });
-    } else {
-      saveLocalOrder({
-        ...order,
-        orderStatus: order.orderStatus || order.status || 'PENDING_PAYMENT',
-        pricing: order.pricing || {
-          paidAmount: summary.paidAmount,
-          shippingFee: summary.shippingFee,
-        },
-      });
+      state.submitting = false;
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = '네, 주문할게요';
+      }
+      const detail = saveError?.code ? ` (${saveError.code})` : '';
+      setError(`주문이 관리자에 전달되지 않았습니다. 잠시 후 다시 눌러 주세요.${detail}`);
+      return;
     }
 
+    saveLocalOrder({
+      ...order,
+      orderStatus: order.orderStatus || order.status || 'PENDING_PAYMENT',
+      pricing: order.pricing || {
+        paidAmount: summary.paidAmount,
+        shippingFee: summary.shippingFee,
+      },
+    });
+
     const bank = getBank();
+    const toss = paymentMethod === 'TOSS';
     state.receivedOrder = order;
+    const received = $('[data-order-step="received"]');
+    const receivedTitle = received?.querySelector('h2');
+    if (receivedTitle) {
+      receivedTitle.textContent = toss
+        ? '토스페이먼츠 주문으로 받아 두었습니다.'
+        : '주문을 입금 대기로 받아 두었습니다.';
+    }
     $('[data-received-order-number]').textContent = order.orderNumber;
+    const amountLabel = received?.querySelector('.order-review-total dt');
+    if (amountLabel) amountLabel.textContent = toss ? '결제 금액' : '입금할 금액';
     $('[data-received-amount]').textContent = formatWon(summary.paidAmount);
-    $('[data-received-bank]').textContent = bank.bankName;
-    $('[data-received-account]').textContent = bank.accountNumber;
-    $('[data-received-holder]').textContent = bank.accountHolder;
+    const bankRow = $('[data-received-bank]')?.closest('div');
+    const accountRow = $('[data-received-account]')?.closest('div');
+    const holderRow = $('[data-received-holder]')?.closest('div');
+    if (bankRow) bankRow.hidden = false;
+    if (toss) {
+      bankRow?.querySelector('dt') && (bankRow.querySelector('dt').textContent = '결제수단');
+      $('[data-received-bank]').textContent = '토스페이먼츠';
+      if (accountRow) accountRow.hidden = true;
+      if (holderRow) holderRow.hidden = true;
+    } else {
+      bankRow?.querySelector('dt') && (bankRow.querySelector('dt').textContent = '은행명');
+      $('[data-received-bank]').textContent = bank.bankName;
+      $('[data-received-account]').textContent = bank.accountNumber;
+      $('[data-received-holder]').textContent = bank.accountHolder;
+      if (accountRow) accountRow.hidden = false;
+      if (holderRow) holderRow.hidden = false;
+    }
+    const copyButton = $('[data-order-copy-account]');
+    if (copyButton) copyButton.textContent = toss ? '확인했습니다' : '계좌번호 복사';
+    const farewell = $('[data-order-farewell-message]');
+    if (farewell) {
+      farewell.replaceChildren();
+      const lines = [
+        '주문하신 내용',
+        '문자로 전송드렸습니다!',
+        '',
+        toss ? '결제가 확인되면' : '입금이 확인되면',
+        '상품을 보내드릴게요',
+        '',
+      ];
+      lines.forEach((line) => {
+        farewell.append(line, document.createElement('br'));
+      });
+      const thanks = document.createElement('span');
+      thanks.textContent = '감사합니다!';
+      farewell.append(thanks);
+    }
     $('[data-order-copy-message]').textContent = '';
     global.YEOSU_PURCHASE?.clear?.();
     if (state.clearCartOnSuccess) global.YEOSU_CART?.clear?.();
@@ -1223,7 +1392,6 @@
     $('[data-order-address-edit]', root)?.addEventListener('click', goBack);
     $('[data-order-submit]', root)?.addEventListener('click', submitOrder);
     $('[data-order-copy-account]', root)?.addEventListener('click', copyAccountNumber);
-    $('[data-order-save-receipt]', root)?.addEventListener('click', saveOrderReceipt);
 
     const paymentModal = $('[data-payment-modal]');
     document.querySelectorAll('[data-payment-close]').forEach((button) => {
@@ -1244,8 +1412,22 @@
     });
     document.querySelectorAll('[data-order-pay]').forEach((button) => {
       button.addEventListener('click', () => {
-        if (button.dataset.orderPay === 'bank') goTo('name');
-        if (button.dataset.orderPay === 'card') openCardSoon();
+        if (button.dataset.orderPay === 'bank') {
+          writeDraft({ paymentMethod: 'BANK' });
+          goTo('name');
+        }
+        if (button.dataset.orderPay === 'card') {
+          button.disabled = true;
+          loadPaymentConfig().then((config) => {
+            button.disabled = false;
+            if (config.mode === 'TOSS' && config.clientKey) {
+              writeDraft({ paymentMethod: 'TOSS' });
+              goTo('name');
+              return;
+            }
+            openCardSoon();
+          });
+        }
       });
     });
 
@@ -1259,6 +1441,12 @@
       closeFlow();
     });
     window.addEventListener('message', onPostcodeWindowMessage);
+    window.addEventListener('pageshow', () => {
+      const submitButton = $('[data-order-submit]');
+      if (submitButton?.textContent === '결제창으로 이동하는 중') {
+        restoreSubmitButton(submitButton);
+      }
+    });
   }
 
   bind();

@@ -163,8 +163,9 @@ input {
 }
 
 .admin-sidebar-head a {
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .admin-sidebar-head button {

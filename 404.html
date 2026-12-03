@@ -11,9 +11,17 @@
       var mobile = touchMac || /Android|iPhone|iPad|iPod|Mobile|IEMobile/i.test(ua);
       if (navigator.userAgentData && navigator.userAgentData.mobile) mobile = true;
       if (!mobile) return;
-      var file = location.pathname.split("/").filter(Boolean).pop() || "index.html";
-      if (!/\.html$/i.test(file)) file = "index.html";
-      location.replace("m/" + file + location.search + location.hash);
+      var segment = (location.pathname.split("/").filter(Boolean).pop() || "index").replace(/\.html$/i, "");
+      var pages = {
+        index: "index.html",
+        product: "product.html",
+        cart: "cart.html",
+        checkout: "checkout.html",
+        "order-complete": "order-complete.html"
+      };
+      var target = pages[segment];
+      if (!target) return;
+      location.replace("/m/" + target + location.search + location.hash);
     })();
   </script>
   <link rel="stylesheet" href="./css/style.css?v=3">

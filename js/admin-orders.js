@@ -58,6 +58,7 @@
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.className = 'order-row-checkbox';
+      checkbox.value = order.orderId;
       checkbox.setAttribute('aria-label', `${order.orderNumber} 주문 선택`);
       checkbox.addEventListener('click', (event) => event.stopPropagation());
       selectionCell.append(checkbox);
@@ -329,42 +330,86 @@
     return `"${text.replaceAll('"', '""')}"`;
   }
 
+  function paymentLabel(order) {
+    const method = String(order.payment?.method || '').toUpperCase();
+    if (method === 'TOSS' || method === 'CARD') return '토스페이먼츠';
+    if (method === 'TEST') return 'TEST';
+    return '계좌이체';
+  }
+
+  function depositLabel(order) {
+    if (order.orderStatus === 'CANCELLED' || order.orderStatus === 'CANCEL_REQUESTED') return '취소';
+    if (order.orderStatus === 'REFUNDED' || order.orderStatus === 'REFUND_REQUESTED') return '환불';
+    if (order.orderStatus === 'PENDING_PAYMENT') {
+      return paymentLabel(order) === '토스페이먼츠' ? '결제 전' : '입금 전';
+    }
+    return '입금 완료';
+  }
+
+  function fileStamp() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+    return `${values.year}${values.month}${values.day}-${values.hour}${values.minute}`;
+  }
+
+  function ordersToSend() {
+    const checkedIds = new Set(
+      [...document.querySelectorAll('.order-row-checkbox:checked')].map((input) => input.value),
+    );
+    if (checkedIds.size === 0) return currentOrders;
+    return currentOrders.filter((order) => checkedIds.has(order.orderId));
+  }
+
   function downloadCsv() {
-    if (currentOrders.length === 0) {
-      adminMessage.textContent = '다운로드할 주문이 없습니다.';
+    const orders = ordersToSend();
+    if (orders.length === 0) {
+      adminMessage.textContent = '보낼 주문이 없습니다. 오늘을 눌러 조회한 뒤 다시 받아 주세요.';
       return;
     }
     const headers = [
-      '주문번호', '주문일', '주문자', '연락처', '받는사람', '배송연락처',
-      '우편번호', '주소', '상세주소', '상품명', '수량', '결제금액',
-      '주문상태', '택배사', '송장번호',
+      '주문번호', '주문일시', '이름', '전화번호', '우편번호', '주소', '상세주소', '배송요청',
+      '상품', '옵션', '수량', '상품금액', '배송비', '총액', '결제방법', '입금여부', '주문상태',
     ];
-    const rows = currentOrders.flatMap((order) =>
-      order.items.map((item) => [
+    const rows = orders.flatMap((order) => {
+      const address = order.shippingAddress || {};
+      const items = order.items?.length ? order.items : [{ productName: '', optionLabel: '', quantity: 0, subtotal: 0 }];
+      return items.map((item) => [
         order.orderNumber,
         formatDate(order.createdAt),
-        order.customer?.name,
-        order.customer?.phone,
-        order.shippingAddress?.receiver,
-        order.shippingAddress?.phone,
-        order.shippingAddress?.zipcode,
-        order.shippingAddress?.address1,
-        order.shippingAddress?.address2,
-        item.productName,
-        item.quantity,
-        order.pricing?.paidAmount,
+        address.receiver || order.customer?.name || '',
+        address.phone || order.customer?.phone || '',
+        address.zipcode || '',
+        address.address1 || '',
+        address.address2 || '',
+        address.request || '',
+        item.productName || '',
+        item.optionLabel || '',
+        item.quantity || 0,
+        item.subtotal || 0,
+        order.pricing?.shippingFee || 0,
+        order.pricing?.paidAmount || 0,
+        paymentLabel(order),
+        depositLabel(order),
         statusLabel(order.orderStatus),
-        courierNames[order.shipping?.courier] || order.shipping?.courier || '',
-        order.shipping?.trackingNumber || '',
-      ]));
+      ]);
+    });
     const csv = [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
     const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `yeosu-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `여수명가-배송전달-${fileStamp()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+    adminMessage.textContent = `${orders.length}건을 받았습니다. 같은 주문번호가 여러 줄이면 상품이 여러 개인 주문입니다.`;
   }
 
   service.couriers.forEach(({ code, name }) => {

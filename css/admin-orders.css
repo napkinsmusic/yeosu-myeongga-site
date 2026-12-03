@@ -94,6 +94,13 @@
   margin-top: 24px;
 }
 
+.order-download-note {
+  margin: 8px 0 0;
+  color: #57534e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .order-list-toolbar p {
   margin: 0;
 }

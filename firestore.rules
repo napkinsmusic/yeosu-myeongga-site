@@ -19,16 +19,76 @@ service cloud.firestore {
     match /products/{productId} {
       allow read: if isAdmin()
         || (resource.data.isVisible == true && resource.data.isDeleted == false);
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
-    // 주문 생성·결제·상태 변경은 금액/권한 검증을 위해 Cloud Function만 허용합니다.
+    function isCustomerOrder() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'orderNumber', 'customer', 'shippingAddress', 'items', 'pricing',
+          'payment', 'orderStatus', 'shipping', 'testOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.orderNumber is string
+        && data.orderNumber.size() > 8
+        && data.orderNumber.size() < 40
+        && data.orderStatus == 'PENDING_PAYMENT'
+        && data.testOrder == false
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && data.customer.keys().hasOnly(['uid', 'name', 'phone'])
+        && data.customer.uid == null
+        && data.customer.name is string
+        && data.customer.name.size() > 0
+        && data.customer.name.size() < 50
+        && data.customer.phone is string
+        && data.customer.phone.size() > 8
+        && data.customer.phone.size() < 20
+        && data.shippingAddress.keys().hasOnly(['receiver', 'phone', 'zipcode', 'address1', 'address2', 'request'])
+        && data.shippingAddress.receiver is string
+        && data.shippingAddress.receiver.size() > 0
+        && data.shippingAddress.phone is string
+        && data.shippingAddress.zipcode is string
+        && data.shippingAddress.zipcode.size() < 12
+        && data.shippingAddress.address1 is string
+        && data.shippingAddress.address1.size() > 0
+        && data.shippingAddress.address1.size() < 200
+        && data.shippingAddress.address2 is string
+        && data.shippingAddress.address2.size() < 200
+        && data.shippingAddress.request is string
+        && data.shippingAddress.request.size() < 120
+        && data.items is list
+        && data.items.size() > 0
+        && data.items.size() < 21
+        && data.pricing.keys().hasOnly(['productsTotal', 'shippingFee', 'discount', 'paidAmount'])
+        && data.pricing.productsTotal is int
+        && data.pricing.productsTotal >= 0
+        && data.pricing.shippingFee is int
+        && data.pricing.shippingFee >= 0
+        && data.pricing.discount == 0
+        && data.pricing.paidAmount is int
+        && data.pricing.paidAmount == data.pricing.productsTotal + data.pricing.shippingFee
+        && data.payment.keys().hasOnly(['provider', 'paymentKey', 'method', 'status', 'approvedAt'])
+        && data.payment.method in ['BANK', 'TOSS']
+        && data.payment.provider == data.payment.method
+        && data.payment.status == 'PENDING'
+        && data.payment.paymentKey == null
+        && data.payment.approvedAt == null
+        && data.shipping.keys().hasOnly(['courier', 'trackingNumber', 'shippedAt', 'deliveredAt'])
+        && data.shipping.courier == null
+        && data.shipping.trackingNumber == null
+        && data.shipping.shippedAt == null
+        && data.shipping.deliveredAt == null;
+    }
+
+    // 손님은 입금 대기 주문만 만들 수 있고, 상태 변경은 관리자만 할 수 있습니다.
     match /orders/{orderId} {
       allow get: if isAdmin()
         || (isSignedIn() && resource.data.customer.uid == request.auth.uid);
       allow list: if isAdmin()
         || (isSignedIn() && resource.data.customer.uid == request.auth.uid);
-      allow write: if false;
+      allow create: if isCustomerOrder();
+      allow update: if isAdmin();
+      allow delete: if false;
     }
 
     // 사용자는 본인 프로필만 관리할 수 있으며 권한 관련 필드는 저장할 수 없습니다.
@@ -54,12 +114,13 @@ service cloud.firestore {
     // 그 외 설정 및 운영 데이터는 관리자만 읽고, 변경은 Cloud Function으로 제한합니다.
     match /settings/{settingId} {
       allow read: if isAdmin();
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     match /inventoryLogs/{logId} {
       allow read: if isAdmin();
-      allow write: if false;
+      allow create: if isAdmin();
+      allow update, delete: if false;
     }
 
     match /productCodes/{codeId} {

@@ -44,6 +44,6 @@
 
   document.querySelector('[data-admin-logout]').addEventListener('click', async () => {
     await window.YEOSU_AUTH_SERVICE.signOut();
-    window.location.replace('./login.html');
+    window.location.replace('/admin/login');
   });
 })();

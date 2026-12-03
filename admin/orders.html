@@ -16,19 +16,15 @@
   <div class="admin-layout" data-admin-content hidden>
     <aside class="admin-sidebar" data-admin-sidebar>
       <div class="admin-sidebar-head">
-        <a href="./index.html">여수명가</a>
+        <a href="/admin">여수명가 ONLINE</a>
         <button type="button" aria-label="관리 메뉴 닫기" data-admin-menu-close>×</button>
       </div>
       <p class="admin-sidebar-label">ADMIN</p>
       <nav aria-label="관리자 메뉴">
-        <a href="./index.html">대시보드</a>
-        <a class="is-active" href="./orders.html">주문관리</a>
-        <a href="./products.html">상품관리</a>
-        <a href="./inventory.html">재고관리</a>
-        <a href="./shipping.html">배송관리</a>
-        <a href="./customers.html" data-future-menu>고객관리</a>
-        <a href="./sales.html">매출통계</a>
-        <a href="./settings.html" data-future-menu>설정</a>
+        <a href="/admin">대시보드</a>
+        <a class="is-active" href="/admin/orders">주문관리</a>
+        <a href="/admin/shipping">배송관리</a>
+        <a href="/admin/sales">매출통계</a>
       </nav>
       <button class="admin-logout" type="button" data-admin-logout>로그아웃</button>
     </aside>
@@ -96,8 +92,9 @@
 
         <div class="order-list-toolbar">
           <p>조회 결과 <strong data-order-count>0</strong>건</p>
-          <button type="button" data-download-csv>CSV 다운로드</button>
+          <button type="button" data-download-csv>배송 전달 파일</button>
         </div>
+        <p class="order-download-note">이름, 전화번호, 주소, 상품, 금액이 들어 있는 파일입니다. 화면에 나온 주문이 들어가고, 체크한 것만 있으면 그 주문만 받습니다. 배송 출발지에 하루에 두 번 보내면 됩니다.</p>
 
         <div class="admin-table-wrap">
           <table class="admin-order-table">
@@ -147,10 +144,10 @@
     </footer>
   </aside>
 
-  <script src="../js/firebase/firebase-config.js"></script>
-  <script src="../js/services/auth-service.js"></script>
-  <script src="../js/services/admin-order-service.js"></script>
-  <script src="../js/admin.js"></script>
-  <script src="../js/admin-orders.js"></script>
+  <script src="../js/firebase/firebase-config.js?v=20261126d"></script>
+  <script src="../js/services/auth-service.js?v=20261126d"></script>
+  <script src="../js/services/admin-order-service.js?v=20261126d"></script>
+  <script src="../js/admin.js?v=20261126d"></script>
+  <script src="../js/admin-orders.js?v=20261126e"></script>
 </body>
 </html>

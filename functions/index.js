@@ -1,8 +1,9 @@
 const { createHash } = require('node:crypto');
 const { initializeApp } = require('firebase-admin/app');
 const { FieldValue, Timestamp, getFirestore } = require('firebase-admin/firestore');
-const { defineString } = require('firebase-functions/params');
+const { defineSecret, defineString } = require('firebase-functions/params');
 const { HttpsError, onCall } = require('firebase-functions/v2/https');
+const { commitPaidOrder } = require('./payment/commit-paid-order');
 const { getPaymentAdapter } = require('./payment/payment-adapters');
 
 initializeApp();
@@ -12,6 +13,11 @@ const REGION = 'asia-northeast3';
 const MAX_ORDER_ITEMS = 30;
 const MAX_QUANTITY_PER_ITEM = 99;
 const PAYMENT_MODE = defineString('PAYMENT_MODE', { default: 'DISABLED' });
+const TOSS_CLIENT_KEY = defineString('TOSS_CLIENT_KEY', { default: '' });
+const TOSS_SECRET_KEY = defineSecret('TOSS_SECRET_KEY');
+const SHIPPING_FEE = 3000;
+const SHIPPING_FREE_FROM = 70000;
+const CARD_MINIMUM_AMOUNT = 100;
 
 function requireAdminAuth(request) {
   if (!request.auth || request.auth.token.admin !== true) {
@@ -99,6 +105,25 @@ function resolveProductPrice(product, optionId) {
   return { price, optionLabel: '' };
 }
 
+function normalizePaymentMethod(value) {
+  if (value === undefined || value === null || value === '') return 'BANK';
+  if (value === 'BANK' || value === 'TOSS') return value;
+  throw new HttpsError('invalid-argument', '결제수단을 확인해 주세요.');
+}
+
+function buildOrderName(items) {
+  const first = String(items[0]?.productName || '여수명가 상품').trim() || '여수명가 상품';
+  const suffix = items.length > 1 ? ` 외 ${items.length - 1}건` : '';
+  const name = `${first}${suffix}`;
+  return name.length > 100 ? `${name.slice(0, 97)}...` : name;
+}
+
+function publishedClientKey() {
+  const clientKey = TOSS_CLIENT_KEY.value().trim();
+  if (clientKey.startsWith('test_ck_') || clientKey.startsWith('live_ck_')) return clientKey;
+  return '';
+}
+
 function getSeoulDateKey(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Seoul',
@@ -135,6 +160,7 @@ function normalizeOrderPayload(data) {
       address2: requireText(shippingAddress.address2, '상세주소', 200),
       request: optionalText(shippingAddress.request, 100),
     },
+    paymentMethod: normalizePaymentMethod(data?.paymentMethod),
   };
 }
 
@@ -147,6 +173,9 @@ exports.createOrder = onCall(
   },
   async (request) => {
     const payload = normalizeOrderPayload(request.data);
+    if (payload.paymentMethod === 'TOSS' && PAYMENT_MODE.value() !== 'TOSS') {
+      throw new HttpsError('failed-precondition', '카드 결제가 아직 열려 있지 않습니다.');
+    }
     const uid = request.auth?.uid || null;
     const orderRef = db.collection('orders').doc();
     const requestHash = createHash('sha256')
@@ -163,11 +192,18 @@ exports.createOrder = onCall(
         if ((previous.uid || null) !== uid) {
           throw new HttpsError('already-exists', '이미 사용된 주문 요청입니다.');
         }
+        const previousOrderSnapshot = await transaction.get(
+          db.collection('orders').doc(previous.orderId),
+        );
+        const previousOrder = previousOrderSnapshot.data() || {};
         return {
           orderId: previous.orderId,
           orderNumber: previous.orderNumber,
-          status: 'PENDING_PAYMENT',
+          status: previousOrder.orderStatus || 'PENDING_PAYMENT',
+          paymentStatus: previousOrder.payment?.status || 'PENDING',
           duplicated: true,
+          paidAmount: previousOrder.pricing?.paidAmount ?? null,
+          orderName: buildOrderName(previousOrder.items || []),
         };
       }
 
@@ -179,7 +215,6 @@ exports.createOrder = onCall(
       const counterSnapshot = await transaction.get(counterRef);
 
       let productsTotal = 0;
-      let shippingFee = 0;
       const orderItems = payload.items.map((requestedItem, index) => {
         const productSnapshot = productSnapshots[index];
         if (!productSnapshot.exists) {
@@ -195,11 +230,8 @@ exports.createOrder = onCall(
         }
 
         const { price, optionLabel } = resolveProductPrice(product, requestedItem.optionId);
-
-        const itemShippingFee = Number(product.shippingFee) || 0;
         const subtotal = price * requestedItem.quantity;
         productsTotal += subtotal;
-        shippingFee = Math.max(shippingFee, itemShippingFee);
 
         return {
           productId: productSnapshot.id,
@@ -213,10 +245,14 @@ exports.createOrder = onCall(
         };
       });
 
+      const shippingFee = productsTotal >= SHIPPING_FREE_FROM ? 0 : SHIPPING_FEE;
       const nextSequence = (counterSnapshot.data()?.sequence || 0) + 1;
       const orderNumber = `YM-${dateKey}-${String(nextSequence).padStart(5, '0')}`;
       const discount = 0;
       const paidAmount = productsTotal + shippingFee - discount;
+      if (payload.paymentMethod === 'TOSS' && paidAmount < CARD_MINIMUM_AMOUNT) {
+        throw new HttpsError('failed-precondition', '카드 결제 최소 금액은 100원입니다.');
+      }
       const now = FieldValue.serverTimestamp();
 
       transaction.set(counterRef, {
@@ -240,9 +276,9 @@ exports.createOrder = onCall(
           paidAmount,
         },
         payment: {
-          provider: null,
+          provider: payload.paymentMethod,
           paymentKey: null,
-          method: null,
+          method: payload.paymentMethod,
           status: 'PENDING',
           approvedAt: null,
         },
@@ -270,7 +306,10 @@ exports.createOrder = onCall(
         orderId: orderRef.id,
         orderNumber,
         status: 'PENDING_PAYMENT',
+        paymentStatus: 'PENDING',
         duplicated: false,
+        paidAmount,
+        orderName: buildOrderName(orderItems),
       };
     });
   },
@@ -297,10 +336,18 @@ exports.getPaymentConfig = onCall(
   },
   () => {
     const mode = PAYMENT_MODE.value();
-    return {
-      mode: mode === 'TEST' ? 'TEST' : 'DISABLED',
-      productionReady: false,
-    };
+    if (mode === 'TEST') {
+      return { mode: 'TEST', productionReady: false, clientKey: null };
+    }
+    const clientKey = publishedClientKey();
+    if (mode === 'TOSS' && clientKey) {
+      return {
+        mode: 'TOSS',
+        productionReady: clientKey.startsWith('live_ck_'),
+        clientKey,
+      };
+    }
+    return { mode: 'DISABLED', productionReady: false, clientKey: null };
   },
 );
 
@@ -474,6 +521,117 @@ exports.confirmTestPayment = onCall(
         duplicated: false,
         testOrder: true,
       };
+    });
+  },
+);
+
+exports.confirmTossPayment = onCall(
+  {
+    region: REGION,
+    timeoutSeconds: 30,
+    memory: '256MiB',
+    enforceAppCheck: false,
+    secrets: [TOSS_SECRET_KEY],
+  },
+  async (request) => {
+    if (PAYMENT_MODE.value() !== 'TOSS') {
+      throw new HttpsError('failed-precondition', '카드 결제가 아직 열려 있지 않습니다.');
+    }
+
+    const secretKey = TOSS_SECRET_KEY.value().trim();
+    const orderId = requireText(request.data?.orderId, '주문 ID', 64);
+    if (!/^[A-Za-z0-9_-]{6,64}$/.test(orderId)) {
+      throw new HttpsError('invalid-argument', '주문 ID가 올바르지 않습니다.');
+    }
+    const paymentKey = requireText(request.data?.paymentKey, '결제 키', 300);
+    if (!/^[\w.-]{8,300}$/.test(paymentKey)) {
+      throw new HttpsError('invalid-argument', '결제 키가 올바르지 않습니다.');
+    }
+    const requestedAmount = Number(request.data?.amount);
+    if (!Number.isSafeInteger(requestedAmount) || requestedAmount < CARD_MINIMUM_AMOUNT) {
+      throw new HttpsError('invalid-argument', '결제금액을 확인해 주세요.');
+    }
+
+    const orderRef = db.collection('orders').doc(orderId);
+    const initialOrderSnapshot = await orderRef.get();
+    if (!initialOrderSnapshot.exists) {
+      throw new HttpsError('not-found', '주문을 찾을 수 없습니다.');
+    }
+
+    const initialOrder = initialOrderSnapshot.data();
+    const isTossOrder = initialOrder.payment?.provider === 'TOSS'
+      || initialOrder.payment?.method === 'TOSS';
+    if (!isTossOrder) {
+      throw new HttpsError('failed-precondition', '카드 결제 주문이 아닙니다.');
+    }
+    if (
+      initialOrder.payment?.status === 'PAID'
+      && initialOrder.inventoryCommitted === true
+    ) {
+      if (initialOrder.payment.paymentKey && initialOrder.payment.paymentKey !== paymentKey) {
+        throw new HttpsError('failed-precondition', '이미 결제가 완료된 주문입니다.');
+      }
+      return {
+        orderId,
+        orderNumber: initialOrder.orderNumber,
+        status: 'PAID',
+        duplicated: true,
+        testOrder: false,
+      };
+    }
+    if (requestedAmount !== initialOrder.pricing?.paidAmount) {
+      throw new HttpsError('failed-precondition', '주문금액과 결제금액이 일치하지 않습니다.');
+    }
+
+    let paymentResult;
+    try {
+      paymentResult = await getPaymentAdapter('TOSS', { secretKey }).confirm({
+        paymentKey,
+        orderId,
+        amount: initialOrder.pricing.paidAmount,
+      });
+    } catch (error) {
+      const message = typeof error?.message === 'string' && error.message.trim()
+        ? error.message.trim().slice(0, 200)
+        : '결제 승인에 실패했습니다.';
+      throw new HttpsError('failed-precondition', message);
+    }
+
+    if (
+      paymentResult.approved !== true
+      || paymentResult.amount !== initialOrder.pricing.paidAmount
+      || paymentResult.orderId !== orderId
+    ) {
+      throw new HttpsError('failed-precondition', '결제금액 검증에 실패했습니다.');
+    }
+
+    return db.runTransaction(async (transaction) => {
+      const orderSnapshot = await transaction.get(orderRef);
+      if (!orderSnapshot.exists) {
+        throw new HttpsError('not-found', '주문을 찾을 수 없습니다.');
+      }
+
+      const order = orderSnapshot.data();
+      if (order.payment?.status === 'PAID' && order.inventoryCommitted === true) {
+        return {
+          orderId,
+          orderNumber: order.orderNumber,
+          status: 'PAID',
+          duplicated: true,
+          testOrder: false,
+        };
+      }
+
+      return commitPaidOrder(transaction, {
+        db,
+        FieldValue,
+        orderRef,
+        order,
+        orderId,
+        paymentResult,
+        testOrder: false,
+        dateKey: getSeoulDateKey(),
+      });
     });
   },
 );

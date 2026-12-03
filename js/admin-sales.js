@@ -311,8 +311,12 @@
     const pendingCount = loadedOrders.filter((order) => order.orderStatus === 'PENDING_PAYMENT').length;
 
     let revenue = 0;
-    let productsSold = 0;
-    let fee = 0;
+    let bankRevenue = 0;
+    let tossRevenue = 0;
+    let bankCount = 0;
+    let tossCount = 0;
+    let tossFee = 0;
+    let bankFee = 0;
     let goodsCost = 0;
     let missingCost = false;
     const productTotals = new Map();
@@ -320,12 +324,17 @@
     included.forEach((order) => {
       const paidAmount = Number(order.pricing?.paidAmount) || 0;
       revenue += paidAmount;
-      fee += isBankPayment(order)
-        ? draft.bankFeePerOrder
-        : Math.round(paidAmount * draft.cardFeePercent / 100);
+      if (isBankPayment(order)) {
+        bankRevenue += paidAmount;
+        bankCount += 1;
+        bankFee += draft.bankFeePerOrder;
+      } else {
+        tossRevenue += paidAmount;
+        tossCount += 1;
+        tossFee += Math.round(paidAmount * draft.cardFeePercent / 100);
+      }
       (order.items || []).forEach((item) => {
         const quantity = Number(item.quantity) || 0;
-        productsSold += quantity;
         const unitCost = productCost(item.productId, draft);
         const lineCost = unitCost == null ? null : unitCost * quantity;
         if (lineCost == null) missingCost = true;
@@ -347,14 +356,15 @@
     });
 
     const courierCost = included.length * draft.courierCostPerOrder;
-    const profit = revenue - goodsCost - fee - courierCost;
-    const average = included.length ? Math.round(revenue / included.length) : 0;
+    const profit = revenue - goodsCost - tossFee - bankFee - courierCost;
 
     document.querySelector('[data-sales-revenue]').textContent = formatWon(revenue);
+    const bankMetric = document.querySelector('[data-sales-bank]');
+    const tossMetric = document.querySelector('[data-sales-toss]');
+    if (bankMetric) bankMetric.textContent = `${formatWon(bankRevenue)} · ${bankCount}건`;
+    if (tossMetric) tossMetric.textContent = `${formatWon(tossRevenue)} · ${tossCount}건`;
     document.querySelector('[data-sales-orders]').textContent = `${included.length}건`;
-    document.querySelector('[data-sales-products]').textContent = `${productsSold}개`;
-    document.querySelector('[data-sales-average]').textContent = formatWon(average);
-    document.querySelector('[data-sales-fee]').textContent = formatWon(fee);
+    document.querySelector('[data-sales-fee]').textContent = formatWon(tossFee);
     document.querySelector('[data-sales-cost]').textContent = formatWon(goodsCost);
     document.querySelector('[data-sales-courier]').textContent = formatWon(courierCost);
     document.querySelector('[data-sales-profit]').textContent = missingCost
@@ -548,11 +558,11 @@
       { income: 0, outcome: 0, net: 0 },
     );
     if (!hasOrders) {
-      note.textContent = '이 기간의 결제 주문이 없습니다. 지출은 상품원가, 수수료, 택배 원가의 합입니다.';
+      note.textContent = '이 기간의 결제 주문이 없습니다. 지출은 상품원가, 토스 페이먼트 수수료, 계좌이체 수수료, 택배 원가의 합입니다.';
     } else if (chartTruncated) {
-      note.textContent = '최근 주문이 500건을 넘어 그래프에 다 담기지 않았습니다. 지출은 상품원가, 수수료, 택배 원가의 합입니다.';
+      note.textContent = '최근 주문이 500건을 넘어 그래프에 다 담기지 않았습니다. 지출은 상품원가, 토스 페이먼트 수수료, 계좌이체 수수료, 택배 원가의 합입니다.';
     } else {
-      note.textContent = `그래프 합계 매출 ${formatWon(totals.income)} · 지출 ${formatWon(totals.outcome)} · 순이익 ${formatWon(totals.net)}. 지출은 상품원가, 수수료, 택배 원가의 합입니다.`;
+      note.textContent = `그래프 합계 매출 ${formatWon(totals.income)} · 지출 ${formatWon(totals.outcome)} · 순이익 ${formatWon(totals.net)}. 지출은 상품원가, 토스 페이먼트 수수료, 계좌이체 수수료, 택배 원가의 합입니다.`;
     }
   }
 

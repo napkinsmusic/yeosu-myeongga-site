@@ -1,0 +1,5 @@
+# 이 파일을 복사해 .dev.vars 로 저장한 뒤 값을 채웁니다.
+# .dev.vars 는 Git에 올리지 마세요.
+TOSS_SECRET_KEY=
+TOSS_CLIENT_KEY=
+FIREBASE_SERVICE_ACCOUNT=

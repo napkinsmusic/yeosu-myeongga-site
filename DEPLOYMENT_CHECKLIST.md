@@ -75,14 +75,14 @@
 
 ## 5. 실제 결제를 받기 전에 할 것
 
-1. PG사와 계약하고 운영·테스트 상점 키 발급
-2. `functions/payment/payment-adapters.js`에 실제 Provider Adapter 구현
-3. 결제 요청·승인·웹훅 검증을 모두 서버에서 처리
-4. PG 승인금액과 Firestore 주문금액 비교
-5. 웹훅 서명 검증과 중복 callback 테스트
-6. 취소·부분취소·환불 서버 로직 구현
-7. 실제 결제 완료 트랜잭션에서 `stats`, `dailyStats`, `productStats`, `dailyProductStats` 갱신
-8. `productionReady`가 서버 검증 완료 후에만 `true`가 되도록 변경
+1. 토스페이먼츠에서 테스트 또는 운영 상점 키 발급
+2. `TOSS_CLIENT_KEY`는 `functions/.env.<프로젝트ID>`에, 시크릿 키는 `firebase functions:secrets:set TOSS_SECRET_KEY`로 등록
+3. `PAYMENT_MODE=TOSS`로 바꾼 뒤 Functions를 배포
+4. 승인 전에 브라우저 금액과 서버 주문금액을 비교하는 흐름을 테스트 키로 한 번 결제
+5. 같은 승인 요청을 다시 호출해도 재고가 한 번만 차감되는지 확인
+6. 취소·부분취소·환불 서버 로직은 아직 없으므로 운영 전에 추가
+7. 카드 승인 트랜잭션은 `stats`, `dailyStats`, `productStats`, `dailyProductStats`를 갱신
+8. `productionReady`는 라이브 클라이언트 키일 때만 true
 9. TEST 주문과 실제 주문이 같은 Firebase 프로젝트에 섞이지 않도록 분리
 10. 개인정보처리방침·이용약관·배송/교환/환불 정책 확정
 
@@ -139,10 +139,11 @@ firebase deploy
 - 실제 프로젝트 값: `functions/.env.<FIREBASE_PROJECT_ID>`
 - 기본값: `PAYMENT_MODE=DISABLED`
 - 개발 전용: `PAYMENT_MODE=TEST`
-- PG Secret Key: Firebase Secret Manager 사용
+- 토스페이먼츠: `PAYMENT_MODE=TOSS`, `TOSS_CLIENT_KEY`
+- 시크릿 키 이름: `TOSS_SECRET_KEY` (Firebase Secret Manager)
 - Firebase Web Config: 코드에 작성하지 않고 Hosting의 `/__/firebase/init.json` 사용
 
-PG Secret 예시 이름은 Provider가 결정된 뒤 정합니다. Secret 값을 HTML, 브라우저 JavaScript, `.env.example`, Git에 넣지 마십시오.
+`TOSS_SECRET_KEY` 값은 HTML, 브라우저 JavaScript, `.env.example`, Git에 넣지 마십시오. 브라우저에는 클라이언트 키만 전달합니다.
 
 ## 9. 보안상 확인할 항목
 

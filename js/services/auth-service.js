@@ -40,29 +40,21 @@
 
   async function verifyAdmin(user) {
     if (!user) return false;
-    const firebase = await getFirebase();
     const token = await user.getIdTokenResult(true);
-    if (token.claims.admin !== true) return false;
-
-    const verifyAccess = firebase.sdk.functions.httpsCallable(
-      firebase.functions,
-      'verifyAdminAccess',
-    );
-    const response = await verifyAccess();
-    return response.data?.isAdmin === true;
+    return token.claims.admin === true;
   }
 
   async function requireAdmin() {
     const user = await getCurrentUser();
     if (!user) {
-      global.location.replace('./login.html?reason=login-required');
+      global.location.replace('/admin/login?reason=login-required');
       return null;
     }
 
     const isAdmin = await verifyAdmin(user);
     if (!isAdmin) {
       await signOut();
-      global.location.replace('./login.html?reason=forbidden');
+      global.location.replace('/admin/login?reason=forbidden');
       return null;
     }
     return user;

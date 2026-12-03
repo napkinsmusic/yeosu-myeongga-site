@@ -14,19 +14,15 @@
   <div class="admin-layout" data-admin-content hidden>
     <aside class="admin-sidebar" data-admin-sidebar>
       <div class="admin-sidebar-head">
-        <a href="./index.html">여수명가</a>
+        <a href="/admin">여수명가 ONLINE</a>
         <button type="button" aria-label="관리 메뉴 닫기" data-admin-menu-close>×</button>
       </div>
       <p class="admin-sidebar-label">ADMIN</p>
       <nav aria-label="관리자 메뉴">
-        <a href="./index.html">대시보드</a>
-        <a href="./orders.html">주문관리</a>
-        <a href="./products.html">상품관리</a>
-        <a href="./inventory.html">재고관리</a>
-        <a class="is-active" href="./shipping.html">배송관리</a>
-        <a href="./customers.html" data-future-menu>고객관리</a>
-        <a href="./sales.html">매출통계</a>
-        <a href="./settings.html" data-future-menu>설정</a>
+        <a href="/admin">대시보드</a>
+        <a href="/admin/orders">주문관리</a>
+        <a class="is-active" href="/admin/shipping">배송관리</a>
+        <a href="/admin/sales">매출통계</a>
       </nav>
       <button class="admin-logout" type="button" data-admin-logout>로그아웃</button>
     </aside>
@@ -44,7 +40,7 @@
           <p class="admin-kicker">SHIPPING</p>
           <h1>배송관리</h1>
         </div>
-        <p class="shipping-draft-note">결제완료·배송준비 주문을 골라 출고 주문서를 인쇄하거나, 롯데택배 대량접수에 맞춘 초안 파일로 저장합니다. 택배사 화면의 최신 양식과 열이 다르면 그 순서에 맞게 고치면 됩니다.</p>
+        <p class="shipping-draft-note">구매 페이지의 주문 확인서가 들어온 날짜 그대로 여기 모입니다. 계좌이체와 토스페이먼츠를 나눠 보여 줍니다.</p>
 
         <form class="shipping-filter" data-shipping-filter>
           <div class="shipping-quick-periods">
@@ -59,7 +55,7 @@
             <button type="submit">조회</button>
           </div>
           <label class="shipping-check">
-            <input type="checkbox" data-include-pending />
+            <input type="checkbox" data-include-pending checked />
             입금 대기 포함
           </label>
           <label class="shipping-check">
@@ -82,12 +78,14 @@
               <tr>
                 <th><input type="checkbox" aria-label="전체 주문 선택" data-shipping-select-all checked /></th>
                 <th>주문번호</th>
+                <th>결제</th>
                 <th>상태</th>
                 <th>받는 사람</th>
                 <th>연락처</th>
                 <th>주소</th>
                 <th>상품</th>
                 <th>요청사항</th>
+                <th>금액</th>
               </tr>
             </thead>
             <tbody data-shipping-rows></tbody>
@@ -102,10 +100,10 @@
 
   <section class="shipping-print-sheet" data-print-root></section>
 
-  <script src="../js/firebase/firebase-config.js"></script>
-  <script src="../js/services/auth-service.js"></script>
-  <script src="../js/services/admin-order-service.js"></script>
-  <script src="../js/admin.js"></script>
-  <script src="../js/admin-shipping.js"></script>
+  <script src="../js/firebase/firebase-config.js?v=20261126d"></script>
+  <script src="../js/services/auth-service.js?v=20261126d"></script>
+  <script src="../js/services/admin-order-service.js?v=20261126d"></script>
+  <script src="../js/admin.js?v=20261126d"></script>
+  <script src="../js/admin-shipping.js?v=20261126d"></script>
 </body>
 </html>

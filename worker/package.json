@@ -1,0 +1,13 @@
+{
+  "name": "yeosu-toss-confirm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node src/check.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.54.0"
+  }
+}

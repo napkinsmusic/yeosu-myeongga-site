@@ -28,7 +28,7 @@
         auth: authSdk.getAuth(app),
         db: firestoreSdk.getFirestore(app),
         storage: storageSdk.getStorage(app),
-        functions: functionsSdk.getFunctions(app),
+        functions: functionsSdk.getFunctions(app, 'asia-northeast3'),
         sdk: Object.freeze({
           auth: authSdk,
           firestore: firestoreSdk,

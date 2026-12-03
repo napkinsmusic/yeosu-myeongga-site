@@ -59,6 +59,11 @@
     selectAll.indeterminate = selected > 0 && selected < visible.length;
   }
 
+  function paymentLabel(order) {
+    const method = String(order.payment?.method || '').toUpperCase();
+    return method === 'TOSS' || method === 'CARD' ? '토스페이먼츠' : '계좌이체';
+  }
+
   function itemSummary(order) {
     return (order.items || [])
       .map((item) => `${item.productName}${item.optionLabel ? `(${item.optionLabel})` : ''} x${item.quantity}`)
@@ -95,8 +100,20 @@
         numberCell.append(tag);
       }
 
+      const payCell = document.createElement('td');
+      payCell.textContent = paymentLabel(order);
       const statusCell = document.createElement('td');
       statusCell.textContent = service.statusLabels[order.orderStatus] || order.orderStatus;
+      if (order.orderStatus === 'PENDING_PAYMENT') {
+        const confirmButton = document.createElement('button');
+        confirmButton.type = 'button';
+        confirmButton.className = 'shipping-confirm';
+        confirmButton.dataset.confirmPayment = order.orderId;
+        confirmButton.textContent = paymentLabel(order) === '토스페이먼츠' ? '결제 확인' : '입금 확인';
+        statusCell.append(confirmButton);
+      }
+      const amountCell = document.createElement('td');
+      amountCell.textContent = `${new Intl.NumberFormat('ko-KR').format(order.pricing?.paidAmount || 0)}원`;
       const receiverCell = document.createElement('td');
       receiverCell.textContent = order.shippingAddress?.receiver || order.customer?.name || '-';
       const phoneCell = document.createElement('td');
@@ -109,8 +126,8 @@
       requestCell.textContent = order.shippingAddress?.request || '-';
 
       row.append(
-        checkCell, numberCell, statusCell, receiverCell,
-        phoneCell, addressCell, itemsCell, requestCell,
+        checkCell, numberCell, payCell, statusCell, receiverCell,
+        phoneCell, addressCell, itemsCell, requestCell, amountCell,
       );
       rowsContainer.append(row);
     });
@@ -193,6 +210,8 @@
 
       const facts = document.createElement('dl');
       const address = order.shippingAddress || {};
+      appendDefinition(facts, '결제', paymentLabel(order));
+      appendDefinition(facts, '금액', `${new Intl.NumberFormat('ko-KR').format(order.pricing?.paidAmount || 0)}원`);
       appendDefinition(facts, '받는 사람', address.receiver || order.customer?.name);
       appendDefinition(facts, '연락처', address.phone || order.customer?.phone);
       appendDefinition(facts, '주소', addressLine(order));
@@ -276,6 +295,20 @@
       input.checked = selectAll.checked;
     });
     updateSelectedCount();
+  });
+  rowsContainer.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-confirm-payment]');
+    if (!button) return;
+    event.stopPropagation();
+    button.disabled = true;
+    try {
+      await service.confirmPayment(button.dataset.confirmPayment);
+      message.textContent = '확인했습니다. 매출통계에 이 결제 방식으로 반영됩니다.';
+      await loadOrders();
+    } catch (error) {
+      button.disabled = false;
+      message.textContent = error.message || '확인에 실패했습니다.';
+    }
   });
   document.querySelector('[data-download-sheet]').addEventListener('click', downloadSheet);
   document.querySelector('[data-print-sheet]').addEventListener('click', printSheetForSelected);

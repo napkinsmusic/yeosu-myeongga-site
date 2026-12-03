@@ -1,0 +1,8 @@
+name = "yeosu-toss-confirm"
+main = "src/index.js"
+compatibility_date = "2026-12-03"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "yeosu-myeonga"
+ALLOWED_ORIGINS = "https://napkinsmusic.github.io,http://127.0.0.1:8765,http://localhost:8765"

@@ -146,6 +146,19 @@
   border-collapse: collapse;
 }
 
+.shipping-confirm {
+  display: block;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px solid #1c1917;
+  border-radius: 999px;
+  background: #1c1917;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
 .shipping-slip th,
 .shipping-slip td {
   padding: 8px 6px;

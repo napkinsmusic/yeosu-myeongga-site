@@ -80,8 +80,8 @@
               </svg>
             </span>
             <span>
-              <strong>카드로 결제</strong>
-              <small>익숙한 카드 결제 이용</small>
+              <strong>토스페이먼츠로 결제</strong>
+              <small>카드로 바로 결제</small>
             </span>
           </button>
         </div>
@@ -188,15 +188,14 @@
 
       <section data-order-step="farewell" hidden>
         <p class="order-farewell-message" data-order-farewell-message>
+          주문하신 내용<br />
+          문자로 전송드렸습니다!<br />
+          <br />
           입금이 확인되면<br />
-          문자로 알려드리고<br />
           상품을 보내드릴게요<br />
-          <span>감사합니다</span>
+          <br />
+          <span>감사합니다!</span>
         </p>
-        <button class="purchase-button primary order-step-next order-farewell-save" type="button" data-order-save-receipt>
-          주문 확인서 저장하기
-        </button>
-        <p class="order-copy-message" data-order-receipt-message></p>
       </section>
 
       <button class="order-step-back" type="button" data-order-prev hidden>이전 단계</button>
@@ -242,9 +241,11 @@
   <script src="../js/cart-service.js"></script>
   <script src="../js/purchase-service.js?v=3"></script>
   <script src="../js/main.js?v=6"></script>
-  <script src="../js/services/order-service.js"></script>
+  <script src="../js/payment-public.js?v=2"></script>
+  <script src="../js/services/order-service.js?v=33"></script>
+  <script src="../js/services/payment-service.js?v=2"></script>
   <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" data-postcode-script></script>
-  <script src="../js/order-flow.js?v=27"></script>
+  <script src="../js/order-flow.js?v=31"></script>
   <script src="../js/cart.js?v=3"></script>
 </body>
 </html>
