@@ -5,4 +5,5 @@ workers_dev = true
 
 [vars]
 FIREBASE_PROJECT_ID = "yeosu-myeonga"
+ORDER_SHEET_ID = "1TLmJ6XK1v7QQx_BKysPvh1M2VHdVCARl0FW4qVEf2MM"
 ALLOWED_ORIGINS = "https://napkinsmusic.github.io,http://127.0.0.1:8765,http://localhost:8765"

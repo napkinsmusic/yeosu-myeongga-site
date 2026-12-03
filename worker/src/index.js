@@ -5,6 +5,7 @@ import {
   timestamp,
 } from './firestore.js';
 import { assessConfirm, buildOrderName, quoteOrder } from './pricing.js';
+import { syncOrderSheet } from './sheets.js';
 import { confirmTossPayment } from './toss.js';
 
 const MAX_BODY_BYTES = 20000;
@@ -154,6 +155,14 @@ async function database(env) {
   return new FirestoreClient(env.FIREBASE_PROJECT_ID || 'yeosu-myeonga', token);
 }
 
+async function publishOrder(env, orderId) {
+  try {
+    await syncOrderSheet(env, serviceAccount(env), orderId);
+  } catch {
+    console.error('order sheet sync failed');
+  }
+}
+
 function orderResponse(orderId, order, duplicated) {
   return {
     orderId,
@@ -189,6 +198,7 @@ async function createOrder(env, data) {
         error.status = 409;
         throw error;
       }
+      await publishOrder(env, existing.id);
       return orderResponse(existing.id, existing.data, true);
     }
 
@@ -249,6 +259,7 @@ async function createOrder(env, data) {
           currentDocument: { exists: false },
         },
       ]);
+      await publishOrder(env, orderId);
       return orderResponse(orderId, order, false);
     } catch (error) {
       if (error.retry && attempt === 0) continue;
@@ -394,6 +405,7 @@ async function confirmOrder(env, data) {
     throw error;
   }
   if (decision.duplicate) {
+    await publishOrder(env, orderId);
     return {
       orderId,
       orderNumber: existing.data.orderNumber,
@@ -416,6 +428,7 @@ async function confirmOrder(env, data) {
   }
 
   const committed = await commitInventory(db, orderId, paymentResult);
+  await publishOrder(env, orderId);
   return {
     orderId,
     orderNumber: committed.order.orderNumber,
@@ -423,6 +436,24 @@ async function confirmOrder(env, data) {
     duplicated: committed.duplicate,
     testOrder: false,
   };
+}
+
+async function syncSavedOrder(env, data) {
+  const orderId = text(data?.orderId, 64);
+  if (!/^[A-Za-z0-9_-]{6,64}$/.test(orderId)) {
+    const error = new Error('주문을 확인해 주세요.');
+    error.status = 400;
+    throw error;
+  }
+  const db = await database(env);
+  const existing = await db.getDocument('orders', orderId);
+  if (!existing) {
+    const error = new Error('주문을 찾을 수 없습니다.');
+    error.status = 404;
+    throw error;
+  }
+  await syncOrderSheet(env, serviceAccount(env), orderId);
+  return { ok: true };
 }
 
 async function receipt(env, data) {
@@ -553,6 +584,9 @@ export default {
       }
       if (request.method === 'POST' && url.pathname === '/receipt') {
         return jsonResponse(request, env, await receipt(env, await readJson(request)));
+      }
+      if (request.method === 'POST' && url.pathname === '/orders/sync') {
+        return jsonResponse(request, env, await syncSavedOrder(env, await readJson(request)));
       }
       return jsonResponse(request, env, { error: '요청 주소를 확인해 주세요.' }, 404);
     } catch (error) {

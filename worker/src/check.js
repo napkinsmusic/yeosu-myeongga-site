@@ -1,4 +1,5 @@
 import { assessConfirm, quoteOrder } from './pricing.js';
+import { HEADERS, orderToRow } from './sheets.js';
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -102,5 +103,35 @@ const noStockField = quoteOrder([{
 }], [{ productId: 'soup', quantity: 2, optionId: '1pack' }]);
 assert(noStockField.productsTotal === 64000, 'price is checked without stock');
 assert(noStockField.shippingFee === 4000, 'shipping still applies without stock');
+
+const sheetRow = orderToRow({
+  orderNumber: 'YM-20261203-00001',
+  createdAt: '2026-12-03T07:00:00.000Z',
+  customer: { name: '홍길동', phone: '010-0000-0000' },
+  items: [{ productName: '민어곰탕', optionLabel: '1팩', quantity: 1 }],
+  pricing: { productsTotal: 32000, shippingFee: 4000, paidAmount: 36000 },
+  payment: { method: '카드', status: 'PAID' },
+  orderStatus: 'PAID',
+  shippingAddress: {
+    receiver: '홍길동',
+    phone: '010-0000-0000',
+    zipcode: '59787',
+    address1: '전라남도 여수시',
+    address2: '4층',
+    request: '문 앞',
+  },
+  shipping: { courier: 'CJ', trackingNumber: '' },
+}, 'abc123def456');
+assert(sheetRow.length === HEADERS.length, 'sheet column count');
+assert(sheetRow[0] === 'YM-20261203-00001', 'sheet order number');
+assert(sheetRow[1] === '2026-12-03 16:00', 'sheet seoul time');
+assert(sheetRow[4] === '민어곰탕', 'sheet product');
+assert(sheetRow[5] === '1팩 x 1', 'sheet option');
+assert(sheetRow[9] === 36000, 'sheet paid amount');
+assert(sheetRow[10] === '카드', 'sheet card method');
+assert(sheetRow[12] === '결제완료', 'sheet order status');
+assert(sheetRow[20] === 'CJ대한통운', 'sheet courier');
+assert(sheetRow[22] === 'abc123def456', 'sheet order id');
+assert(orderToRow({ payment: { method: 'BANK' }, items: [] }, 'bank1234')[10] === '계좌이체', 'sheet bank method');
 
 console.log('worker payment checks passed');

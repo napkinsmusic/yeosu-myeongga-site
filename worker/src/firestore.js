@@ -18,11 +18,12 @@ function pemToArrayBuffer(pem) {
   return bytes.buffer;
 }
 
-let tokenCache = { token: '', expiresAt: 0 };
+const tokenCaches = new Map();
 
-async function googleAccessToken(serviceAccount) {
+async function googleAccessToken(serviceAccount, scope = 'https://www.googleapis.com/auth/datastore') {
   const now = Math.floor(Date.now() / 1000);
-  if (tokenCache.token && tokenCache.expiresAt > now + 60) return tokenCache.token;
+  const cached = tokenCaches.get(scope);
+  if (cached?.token && cached.expiresAt > now + 60) return cached.token;
 
   const header = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({
     alg: 'RS256',
@@ -30,7 +31,7 @@ async function googleAccessToken(serviceAccount) {
   })));
   const claim = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({
     iss: serviceAccount.client_email,
-    scope: 'https://www.googleapis.com/auth/datastore',
+    scope,
     aud: 'https://oauth2.googleapis.com/token',
     iat: now,
     exp: now + 3600,
@@ -63,11 +64,12 @@ async function googleAccessToken(serviceAccount) {
     error.status = 500;
     throw error;
   }
-  tokenCache = {
+  const next = {
     token: body.access_token,
     expiresAt: now + Number(body.expires_in || 3600),
   };
-  return tokenCache.token;
+  tokenCaches.set(scope, next);
+  return next.token;
 }
 
 function encodeValue(value) {
