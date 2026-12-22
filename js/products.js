@@ -441,14 +441,12 @@
     },
     'gochujang-gulbi': {
       options: [
-        { id: '1pc', label: '1개', price: 17900 },
-        { id: '2pc', label: '2개', price: 34000 },
-        { id: '5pc', label: '5개', price: 75000 },
+        { id: '100g', label: '100g', price: 6000 },
       ],
       productInfoSheet: {
         rows: [
           ['제품명', '고추장 굴비'],
-          ['판매가격·내용량', '1개 17,900원'],
+          ['판매가격·내용량', '100g 6,000원'],
           ['식품의 유형', '절임식품 (비살균)'],
           [
             '원재료명',
