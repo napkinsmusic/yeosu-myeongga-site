@@ -325,6 +325,10 @@ body:has(.product-page) .product-purchase {
   margin: 6px 0 8px;
 }
 
+.product-price-option {
+  font-size: 14px;
+}
+
 .option-field {
   gap: 6px;
   padding: 0 0 12px;

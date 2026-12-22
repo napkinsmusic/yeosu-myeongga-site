@@ -113,8 +113,11 @@
 
   function appendOptionPrice(option) {
     const salePrice = document.createElement('strong');
-    salePrice.textContent = `${formatWon(option.price)} (${option.label})`;
-    priceContainer.append(salePrice);
+    salePrice.textContent = formatWon(option.price);
+    const optionLabel = document.createElement('span');
+    optionLabel.className = 'product-price-option';
+    optionLabel.textContent = option.label;
+    priceContainer.append(salePrice, optionLabel);
   }
 
   function renderPrice() {
