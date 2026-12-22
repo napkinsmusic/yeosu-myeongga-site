@@ -302,13 +302,12 @@
     },
     'croaker-soup': {
       options: [
-        { id: '1pack', label: '1팩', price: 32000 },
-        { id: '2pack', label: '2팩', price: 60000 },
+        { id: '1pack', label: '1kg (1팩)', price: 16000 },
       ],
       productInfoSheet: {
         rows: [
           ['제품명', '민어곰탕'],
-          ['판매가격·내용량', '1팩 32,000원 / 2팩 60,000원'],
+          ['판매가격·내용량', '1kg (1팩) 16,000원'],
           ['식품의 유형', '즉석조리식품'],
           [
             '원재료명',
