@@ -135,7 +135,12 @@
     message.textContent = '';
     try {
       const result = await service.listProducts();
-      products = result.products.sort((a, b) => a.displayOrder - b.displayOrder);
+      products = result.products.sort((a, b) => {
+        const orderA = Number.isFinite(Number(a.displayOrder)) ? Number(a.displayOrder) : Number.MAX_SAFE_INTEGER;
+        const orderB = Number.isFinite(Number(b.displayOrder)) ? Number(b.displayOrder) : Number.MAX_SAFE_INTEGER;
+        if (orderA !== orderB) return orderA - orderB;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+      });
       renderProducts();
     } catch (error) {
       console.error('상품 목록 조회 실패', error);

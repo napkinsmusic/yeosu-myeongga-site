@@ -151,11 +151,11 @@
           </form>
           <div class="sales-table-wrap">
             <table class="sales-product-table">
-              <thead><tr><th>상품명</th><th>판매가</th><th>원가</th></tr></thead>
+              <thead><tr><th>상품명</th><th>옵션</th><th>판매가</th><th>원가</th></tr></thead>
               <tbody data-sales-cost-table></tbody>
             </table>
           </div>
-          <p class="sales-help">원가를 비워 두면 그 상품은 0원으로 계산되고, 순이익 옆에 표시가 붙습니다. 원가, 수수료, 택배 원가는 이 브라우저에 남습니다.</p>
+          <p class="sales-help">원가를 비워 두면 그 옵션은 0원으로 계산되고, 순이익 옆에 표시가 붙습니다. 상품 원가는 옵션별로 저장되고, 수수료와 택배 원가는 이 브라우저에 남습니다.</p>
         </section>
 
         <p class="admin-toast" role="status" aria-live="polite" data-admin-message></p>
@@ -166,8 +166,8 @@
   <script src="../js/firebase/firebase-config.js?v=20261126d"></script>
   <script src="../js/services/auth-service.js?v=20261126d"></script>
   <script src="../js/services/admin-order-service.js?v=20261203b"></script>
-  <script src="../js/services/admin-product-service.js?v=20261126d"></script>
+  <script src="../js/services/admin-product-service.js?v=20261223a"></script>
   <script src="../js/admin.js?v=20261126d"></script>
-  <script src="../js/admin-sales.js?v=20261203a"></script>
+  <script src="../js/admin-sales.js?v=20261223a"></script>
 </body>
 </html>

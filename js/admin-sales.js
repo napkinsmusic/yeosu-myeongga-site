@@ -130,17 +130,32 @@
     return method === '' || method === 'BANK' || method === 'TRANSFER' || method === 'ACCOUNT';
   }
 
-  function productCost(productId, draft) {
-    if (Object.prototype.hasOwnProperty.call(draft.productCosts, productId)) {
-      const saved = draft.productCosts[productId];
-      if (saved === '' || saved == null) return null;
-      const number = Number(saved);
-      return Number.isFinite(number) ? number : null;
+  function costKey(productId, optionId) {
+    return optionId ? `${productId}::${optionId}` : productId;
+  }
+
+  function readCostNumber(value) {
+    if (value === '' || value == null) return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function productCost(item, draft) {
+    const productId = item?.productId;
+    const optionId = item?.optionId || '';
+    const optionKey = costKey(productId, optionId);
+    if (Object.prototype.hasOwnProperty.call(draft.productCosts, optionKey)) {
+      const saved = readCostNumber(draft.productCosts[optionKey]);
+      if (saved != null) return saved;
+    }
+    if (!optionId && Object.prototype.hasOwnProperty.call(draft.productCosts, productId)) {
+      const saved = readCostNumber(draft.productCosts[productId]);
+      if (saved != null) return saved;
     }
     const product = productMap.get(productId);
-    if (product?.costPrice == null || product.costPrice === '') return null;
-    const number = Number(product.costPrice);
-    return Number.isFinite(number) ? number : null;
+    const option = (product?.options || []).find((entry) => String(entry.id) === String(optionId));
+    if (option) return readCostNumber(option.costPrice);
+    return readCostNumber(product?.costPrice);
   }
 
   function setPeriod(period) {
@@ -242,31 +257,49 @@
       .sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
     costTable.replaceChildren();
     products.forEach((product) => {
-      const row = document.createElement('tr');
-      const name = document.createElement('td');
-      name.textContent = product.name;
-      const price = document.createElement('td');
-      price.textContent = formatWon(product.salePrice ?? product.price ?? 0);
-      const costCell = document.createElement('td');
-      const input = document.createElement('input');
-      input.type = 'number';
-      input.min = '0';
-      input.step = '1';
-      input.className = 'sales-cost-input';
-      input.setAttribute('aria-label', `${product.name} 원가`);
-      const saved = draft.productCosts[product.id];
-      if (saved != null && saved !== '') input.value = saved;
-      else if (product.costPrice != null && product.costPrice !== '') input.value = product.costPrice;
-      input.placeholder = '미입력';
-      input.addEventListener('change', () => {
-        const next = currentDraft();
-        next.productCosts[product.id] = input.value.trim();
-        writeDraft(next);
-        renderFromOrders();
+      const options = Array.isArray(product.options) && product.options.length
+        ? product.options
+        : [{ id: '', label: '기본', price: product.salePrice ?? product.price ?? 0, costPrice: product.costPrice }];
+      options.forEach((option) => {
+        const row = document.createElement('tr');
+        const name = document.createElement('td');
+        name.textContent = product.name;
+        const optionCell = document.createElement('td');
+        optionCell.textContent = option.label || '기본';
+        const price = document.createElement('td');
+        price.textContent = formatWon(option.price ?? product.salePrice ?? product.price ?? 0);
+        const costCell = document.createElement('td');
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.step = '1';
+        input.className = 'sales-cost-input';
+        input.setAttribute('aria-label', `${product.name} ${option.label || '기본'} 원가`);
+        const saved = productCost({ productId: product.id, optionId: option.id }, draft);
+        if (saved != null) input.value = saved;
+        input.placeholder = '미입력';
+        input.addEventListener('change', async () => {
+          const next = currentDraft();
+          const key = costKey(product.id, option.id);
+          next.productCosts[key] = input.value.trim();
+          writeDraft(next);
+          try {
+            if (option.id) {
+              const result = await productService.updateOptionCost(product.id, option.id, input.value.trim());
+              product.options = result.options;
+              productMap.set(product.id, product);
+            }
+            message.textContent = `${product.name} ${option.label || '기본'} 원가를 저장했습니다.`;
+          } catch (error) {
+            console.error('원가 저장 실패', error);
+            message.textContent = error.message || '원가를 저장하지 못했습니다.';
+          }
+          renderFromOrders();
+        });
+        costCell.append(input);
+        row.append(name, optionCell, price, costCell);
+        costTable.append(row);
       });
-      costCell.append(input);
-      row.append(name, price, costCell);
-      costTable.append(row);
     });
   }
 
@@ -336,7 +369,7 @@
       }
       (order.items || []).forEach((item) => {
         const quantity = Number(item.quantity) || 0;
-        const unitCost = productCost(item.productId, draft);
+        const unitCost = productCost(item, draft);
         const lineCost = unitCost == null ? null : unitCost * quantity;
         if (lineCost == null) missingCost = true;
         else goodsCost += lineCost;
@@ -431,7 +464,7 @@
       ? draft.bankFeePerOrder
       : Math.round(income * draft.cardFeePercent / 100);
     const goodsCost = (order.items || []).reduce((sum, item) => {
-      const unitCost = productCost(item.productId, draft);
+      const unitCost = productCost(item, draft);
       return sum + (unitCost == null ? 0 : unitCost) * (Number(item.quantity) || 0);
     }, 0);
     const outcome = goodsCost + fee + draft.courierCostPerOrder;

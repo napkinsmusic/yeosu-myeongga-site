@@ -65,25 +65,32 @@
 
   async function listProducts() {
     const firebase = await database();
-    const { collection, query, orderBy, limit, getDocs } = firebase.sdk.firestore;
+    const { collection, query, limit, getDocs } = firebase.sdk.firestore;
     const [productsSnapshot, statsSnapshot] = await Promise.all([
-      getDocs(query(collection(firebase.db, 'products'), orderBy('displayOrder'), limit(1000))),
+      getDocs(query(collection(firebase.db, 'products'), limit(1000))),
       getDocs(query(collection(firebase.db, 'productStats'), limit(1000))),
     ]);
     const stats = new Map(statsSnapshot.docs.map((snapshot) => [snapshot.id, snapshot.data()]));
     return {
-      products: productsSnapshot.docs.map((snapshot) => {
-        const product = snapshot.data();
-        return {
-          id: snapshot.id,
-          ...product,
-          createdAt: timestampToIso(product.createdAt),
-          updatedAt: timestampToIso(product.updatedAt),
-          deletedAt: timestampToIso(product.deletedAt),
-          cumulativeSales: Number(stats.get(snapshot.id)?.quantity) || 0,
-          cumulativeRevenue: Number(stats.get(snapshot.id)?.revenue) || 0,
-        };
-      }),
+      products: productsSnapshot.docs
+        .map((snapshot) => {
+          const product = snapshot.data();
+          return {
+            id: snapshot.id,
+            ...product,
+            createdAt: timestampToIso(product.createdAt),
+            updatedAt: timestampToIso(product.updatedAt),
+            deletedAt: timestampToIso(product.deletedAt),
+            cumulativeSales: Number(stats.get(snapshot.id)?.quantity) || 0,
+            cumulativeRevenue: Number(stats.get(snapshot.id)?.revenue) || 0,
+          };
+        })
+        .sort((a, b) => {
+          const orderA = Number.isFinite(Number(a.displayOrder)) ? Number(a.displayOrder) : Number.MAX_SAFE_INTEGER;
+          const orderB = Number.isFinite(Number(b.displayOrder)) ? Number(b.displayOrder) : Number.MAX_SAFE_INTEGER;
+          if (orderA !== orderB) return orderA - orderB;
+          return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+        }),
     };
   }
 
@@ -192,6 +199,32 @@
     return { productId, stock: nextStock, isSoldOut: nextStock === 0 };
   }
 
+  async function updateOptionCost(productId, optionId, costPrice) {
+    const firebase = await database();
+    const { doc, getDoc, updateDoc, serverTimestamp } = firebase.sdk.firestore;
+    const productRef = doc(firebase.db, 'products', productId);
+    const snapshot = await getDoc(productRef);
+    if (!snapshot.exists()) throw new Error('상품을 찾을 수 없습니다.');
+    const options = Array.isArray(snapshot.data().options) ? snapshot.data().options : [];
+    if (!options.length) throw new Error('원가를 저장할 옵션이 없습니다.');
+    const nextCost = costPrice === null || costPrice === undefined || costPrice === ''
+      ? null
+      : requireInteger(costPrice, '상품원가');
+    let matched = false;
+    const nextOptions = options.map((option) => {
+      if (String(option.id) !== String(optionId)) return option;
+      matched = true;
+      return { ...option, costPrice: nextCost };
+    });
+    if (!matched) throw new Error('상품 옵션을 찾을 수 없습니다.');
+    await updateDoc(productRef, {
+      options: nextOptions,
+      updatedAt: serverTimestamp(),
+      updatedBy: firebase.auth.currentUser?.uid || 'admin',
+    });
+    return { productId, optionId, costPrice: nextCost, options: nextOptions };
+  }
+
   async function updateInventorySettings(lowStockThreshold) {
     const firebase = await database();
     const { doc, setDoc, serverTimestamp } = firebase.sdk.firestore;
@@ -228,6 +261,7 @@
     hideProduct,
     updateOrder,
     getInventory,
+    updateOptionCost,
     updateStock,
     updateInventorySettings,
     uploadProductImage,
