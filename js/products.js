@@ -687,14 +687,14 @@
     'blue-crab-soy-gejang': {
       storageMethod: '냉장보관',
       options: [
-        { id: '1-3kg', label: '1.3Kg', price: 40000 },
-        { id: '2-5kg', label: '2.5Kg', price: 80000 },
-        { id: '3-5kg', label: '3.5Kg', price: 120000 },
+        { id: '1-3kg', label: '1.3Kg', price: 45000 },
+        { id: '2-5kg', label: '2.5Kg', price: 85000 },
+        { id: '3-5kg', label: '3.5Kg', price: 130000 },
       ],
       productInfoSheet: {
         rows: [
           ['제품명', '꽃게간장게장'],
-          ['판매가격·내용량', '1.3kg 40,000원 / 2.5kg 80,000원 / 3.5kg 120,000원'],
+          ['판매가격·내용량', '1.3kg 45,000원 / 2.5kg 85,000원 / 3.5kg 130,000원'],
           ['식품의 유형', '절임식품'],
           [
             '원재료명',
