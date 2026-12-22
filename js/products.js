@@ -645,14 +645,12 @@
     },
     'dolsan-gat-kimchi': {
       options: [
-        { id: '1kg', label: '1Kg', price: 12500 },
-        { id: '3kg', label: '3Kg', price: 29900 },
-        { id: '5kg', label: '5Kg', price: 46500 },
+        { id: '1kg', label: '1Kg', price: 10000 },
       ],
       productInfoSheet: {
         rows: [
           ['제품명', '돌산 갓김치'],
-          ['판매가격·내용량', '1kg 12,500원'],
+          ['판매가격·내용량', '1kg 10,000원'],
           ['식품의 유형', '김치'],
           [
             '원재료명',
