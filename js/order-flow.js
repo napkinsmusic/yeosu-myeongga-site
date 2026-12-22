@@ -135,7 +135,7 @@
     if (!Number.isFinite(unitPrice)) {
       unitPrice = option?.price ?? line.product.salePrice ?? line.product.price;
     }
-    if (line.product.id === 'pollack-roe' && !Number.isFinite(unitPrice)) unitPrice = 35000;
+    if (line.product.id === 'pollack-roe' && !Number.isFinite(unitPrice)) unitPrice = 10000;
     if (!Number.isFinite(unitPrice)) return null;
     return {
       product: line.product,

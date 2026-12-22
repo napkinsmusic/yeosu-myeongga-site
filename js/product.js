@@ -21,7 +21,7 @@
 
   const formatWon = (value) => `${new Intl.NumberFormat('ko-KR').format(value)}원`;
   const isPollackRoe = product.id === 'pollack-roe';
-  const temporaryPrice = isPollackRoe ? 35000 : null;
+  const temporaryPrice = isPollackRoe ? 10000 : null;
   const productOptions = Array.isArray(product.options) ? product.options : [];
   const hasOptions = productOptions.length > 0;
   const defaultOption = productOptions

@@ -14,7 +14,7 @@
 
   function getUnitPrice(product, option) {
     if (option && Number.isFinite(option.price)) return option.price;
-    if (product?.id === 'pollack-roe') return 35000;
+    if (product?.id === 'pollack-roe') return 10000;
     const price = product?.salePrice ?? product?.price;
     return Number.isFinite(price) ? price : null;
   }
