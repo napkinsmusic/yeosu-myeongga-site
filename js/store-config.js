@@ -5,9 +5,7 @@
     smsOrderNumber: '01033532724',
     smsOrderDisplayNumber: '010 3353 2724',
 
-    // 여수명가 카카오톡 채널의 실제 URL을 입력하세요.
-    // 예: https://pf.kakao.com/_채널코드/chat
-    kakaoChannelUrl: '',
+    kakaoChannelUrl: 'https://pf.kakao.com/_xfgkvX',
 
     shippingFreeFrom: 70000,
     shippingFee: 4000,
