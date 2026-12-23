@@ -272,17 +272,37 @@ body:has(.product-page) > main {
 
 body:has(.product-page) .site-header {
   height: auto;
-  justify-content: flex-start;
-  align-items: flex-start;
+  justify-content: space-between;
+  align-items: center;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 8px;
   background: transparent;
   border: 0;
   pointer-events: none;
-  will-change: opacity;
+}
+
+.product-back {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: #111;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+}
+
+.product-back svg {
+  width: 26px;
+  height: 26px;
 }
 
 body:has(.product-page) .brand-logo {
   pointer-events: auto;
+  will-change: opacity;
 }
 
 body:has(.product-page) .brand-logo img {

@@ -657,11 +657,30 @@
     productInfoContainer.insertAdjacentElement('afterend', section);
   }
 
+  function initProductBackButton() {
+    const button = document.querySelector('[data-product-back]');
+    if (!button) return;
+    button.addEventListener('click', () => {
+      const referrer = document.referrer;
+      if (referrer) {
+        try {
+          if (new URL(referrer).origin === window.location.origin) {
+            window.history.back();
+            return;
+          }
+        } catch {
+          // 이전 주소를 확인할 수 없으면 모바일 첫 화면으로 보냅니다.
+        }
+      }
+      window.location.href = './index.html';
+    });
+  }
+
   function initPhotoLogoFade() {
     if (!document.body.classList.contains('has-photo-logo')) return;
-    const header = document.querySelector('.site-header');
+    const logo = document.querySelector('.site-header .brand-logo');
     const photo = document.querySelector('[data-product-post]');
-    if (!header || !photo) return;
+    if (!logo || !photo) return;
 
     let ticking = false;
     const update = () => {
@@ -669,8 +688,9 @@
       const rect = photo.getBoundingClientRect();
       const fadeDistance = Math.max(90, Math.min(180, rect.height * 0.3));
       const opacity = Math.max(0, Math.min(1, rect.bottom / fadeDistance));
-      header.style.opacity = String(opacity);
-      header.style.visibility = opacity < 0.02 ? 'hidden' : 'visible';
+      logo.style.opacity = String(opacity);
+      logo.style.visibility = opacity < 0.02 ? 'hidden' : 'visible';
+      logo.style.pointerEvents = opacity < 0.08 ? 'none' : '';
     };
 
     const requestUpdate = () => {
@@ -684,5 +704,6 @@
     window.addEventListener('resize', requestUpdate);
   }
 
+  initProductBackButton();
   initPhotoLogoFade();
 })();
