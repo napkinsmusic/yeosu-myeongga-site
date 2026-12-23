@@ -607,6 +607,12 @@
   color: #fff;
 }
 
+.purchase-actions .purchase-button.secondary,
+.purchase-actions .purchase-button.primary {
+  font-size: 17.25px;
+  font-weight: 700;
+}
+
 .purchase-button.kakao {
   border-color: #fee500;
   background: #fee500;
