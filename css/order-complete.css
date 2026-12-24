@@ -34,12 +34,15 @@
 }
 
 .complete-success h1 {
+  width: 100%;
+  max-width: 100%;
   word-break: keep-all;
   line-height: 1.35;
 }
 
 .complete-success h1 span {
   display: block;
+  white-space: nowrap;
 }
 
 .complete-success-gif {
@@ -236,6 +239,7 @@
   }
 
   .complete-success h1 {
+    width: 100%;
     margin: 0;
     font-size: clamp(22px, 6.2vw, 26px);
     line-height: 1.3;

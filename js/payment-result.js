@@ -57,6 +57,33 @@
     return name ? `감사합니다, ${name} 고객님.` : '감사합니다.';
   }
 
+  function lineTextWidth(span) {
+    const range = document.createRange();
+    range.selectNodeContents(span);
+    return range.getBoundingClientRect().width;
+  }
+
+  function fitThanksHeading() {
+    const heading = successSection?.querySelector('h1');
+    if (!heading || successSection.hidden) return;
+    heading.style.removeProperty('font-size');
+    const available = heading.clientWidth;
+    if (available <= 0) {
+      window.requestAnimationFrame(fitThanksHeading);
+      return;
+    }
+    const maxSize = parseFloat(window.getComputedStyle(heading).fontSize);
+    if (!Number.isFinite(maxSize) || maxSize <= 0) return;
+    const widest = Math.max(
+      0,
+      ...[...heading.querySelectorAll('span')].map((span) => lineTextWidth(span))
+    );
+    if (widest <= available + 0.5) return;
+    const minSize = 12;
+    const fitted = Math.max(minSize, Math.floor((maxSize * available) / widest * 10) / 10);
+    heading.style.fontSize = `${fitted}px`;
+  }
+
   function goHome() {
     window.location.replace(homeUrl());
   }
@@ -66,6 +93,8 @@
     if (errorSection) errorSection.hidden = true;
     if (thanksName) thanksName.textContent = thanksMessage(readCustomerName());
     if (successSection) successSection.hidden = false;
+    fitThanksHeading();
+    window.requestAnimationFrame(fitThanksHeading);
   }
 
   function readableError(error) {
@@ -92,6 +121,7 @@
 
   applyHomeLinks();
   confirmButton?.addEventListener('click', goHome);
+  window.addEventListener('resize', fitThanksHeading);
 
   if (mode === 'fail') {
     showError(params.get('message') || '결제가 취소되었거나 완료되지 않았습니다.');
