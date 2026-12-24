@@ -204,6 +204,7 @@
       updatedAt: now,
     });
     await mirrorOrderToSheet(orderRef.id);
+    await requestOrderAlimtalk(orderRef.id);
 
     const result = {
       orderId: orderRef.id,
@@ -275,6 +276,20 @@
       });
     } catch {
       // 주문 저장은 유지하고, 시트 반영 실패만 넘깁니다.
+    }
+  }
+
+  async function requestOrderAlimtalk(orderId) {
+    const workerUrl = global.YEOSU_PAYMENT_PUBLIC?.workerUrl
+      || 'https://yeosu-toss-confirm.napkinsmusic0324.workers.dev';
+    try {
+      await fetch(`${workerUrl}/orders/alimtalk`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ orderId }),
+      });
+    } catch {
+      // 주문 저장은 유지하고, 알림톡 준비 실패만 넘깁니다.
     }
   }
 

@@ -4,6 +4,12 @@ import {
   googleAccessToken,
   timestamp,
 } from './firestore.js';
+import {
+  alimtalkEventFor,
+  alreadyQueued,
+  buildAlimtalkMessage,
+  deliverAlimtalk,
+} from './alimtalk.js';
 import { assessConfirm, buildOrderName, quoteOrder } from './pricing.js';
 import { syncOrderSheet } from './sheets.js';
 import { confirmTossPayment } from './toss.js';
@@ -145,8 +151,14 @@ function normalizeKey(value) {
 
 function clientKey(env) {
   const key = normalizeKey(env.TOSS_CLIENT_KEY);
-  if (key.startsWith('test_ck_')) return key;
+  if (key.startsWith('test_ck_') || key.startsWith('live_ck_')) return key;
   return '';
+}
+
+function secretMatchesClient(client, secret) {
+  if (client.startsWith('live_ck_')) return secret.startsWith('live_sk_');
+  if (client.startsWith('test_ck_')) return secret.startsWith('test_sk_');
+  return false;
 }
 
 async function database(env) {
@@ -161,6 +173,54 @@ async function publishOrder(env, orderId) {
   } catch {
     console.error('order sheet sync failed');
   }
+}
+
+async function queueOrderAlimtalk(env, orderId) {
+  const db = await database(env);
+  const existing = await db.getDocument('orders', orderId);
+  if (!existing) {
+    const error = new Error('주문을 찾을 수 없습니다.');
+    error.status = 404;
+    throw error;
+  }
+  const event = alimtalkEventFor(existing.data);
+  if (!event) return { ok: true, skipped: true, reason: 'NOT_READY' };
+  if (alreadyQueued(existing.data, event)) {
+    return { ok: true, duplicated: true, status: existing.data.alimtalk.status, event };
+  }
+
+  const message = buildAlimtalkMessage(existing.data, event);
+  const delivery = await deliverAlimtalk(env, message);
+  const now = timestamp();
+  await db.commit(undefined, [{
+    update: {
+      name: db.name('orders', orderId),
+      fields: encodeFields({
+        alimtalk: {
+          status: delivery.status,
+          event,
+          phone: message.phone,
+          reason: delivery.reason || '',
+          payload: message,
+          updatedAt: now,
+        },
+        updatedAt: now,
+      }),
+    },
+    updateMask: { fieldPaths: ['alimtalk', 'updatedAt'] },
+    currentDocument: { exists: true },
+  }]);
+  return { ok: true, status: delivery.status, event };
+}
+
+async function requestOrderAlimtalk(env, data) {
+  const orderId = text(data?.orderId, 64);
+  if (!/^[A-Za-z0-9_-]{6,64}$/.test(orderId)) {
+    const error = new Error('주문을 확인해 주세요.');
+    error.status = 400;
+    throw error;
+  }
+  return queueOrderAlimtalk(env, orderId);
 }
 
 function orderResponse(orderId, order, duplicated) {
@@ -406,6 +466,11 @@ async function confirmOrder(env, data) {
   }
   if (decision.duplicate) {
     await publishOrder(env, orderId);
+    try {
+      await queueOrderAlimtalk(env, orderId);
+    } catch {
+      console.error('order alimtalk queue failed');
+    }
     return {
       orderId,
       orderNumber: existing.data.orderNumber,
@@ -429,6 +494,11 @@ async function confirmOrder(env, data) {
 
   const committed = await commitInventory(db, orderId, paymentResult);
   await publishOrder(env, orderId);
+  try {
+    await queueOrderAlimtalk(env, orderId);
+  } catch {
+    console.error('order alimtalk queue failed');
+  }
   return {
     orderId,
     orderNumber: committed.order.orderNumber,
@@ -453,6 +523,11 @@ async function syncSavedOrder(env, data) {
     throw error;
   }
   await syncOrderSheet(env, serviceAccount(env), orderId);
+  try {
+    await queueOrderAlimtalk(env, orderId);
+  } catch {
+    console.error('order alimtalk queue failed');
+  }
   return { ok: true };
 }
 
@@ -562,8 +637,8 @@ export default {
     try {
       if (request.method === 'GET' && url.pathname === '/config') {
         const key = clientKey(env);
-        const secretReady = normalizeKey(env.TOSS_SECRET_KEY).startsWith('test_sk_');
-        if (!key || !secretReady) {
+        const secret = normalizeKey(env.TOSS_SECRET_KEY);
+        if (!key || !secretMatchesClient(key, secret)) {
           return jsonResponse(request, env, {
             mode: 'DISABLED',
             productionReady: false,
@@ -572,7 +647,7 @@ export default {
         }
         return jsonResponse(request, env, {
           mode: 'TOSS',
-          productionReady: false,
+          productionReady: key.startsWith('live_ck_'),
           clientKey: key,
         });
       }
@@ -587,6 +662,9 @@ export default {
       }
       if (request.method === 'POST' && url.pathname === '/orders/sync') {
         return jsonResponse(request, env, await syncSavedOrder(env, await readJson(request)));
+      }
+      if (request.method === 'POST' && url.pathname === '/orders/alimtalk') {
+        return jsonResponse(request, env, await requestOrderAlimtalk(env, await readJson(request)));
       }
       return jsonResponse(request, env, { error: '요청 주소를 확인해 주세요.' }, 404);
     } catch (error) {

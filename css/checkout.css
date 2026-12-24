@@ -158,6 +158,7 @@ body.postcode-open {
 }
 
 .postcode-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -206,9 +207,120 @@ body.postcode-open {
 }
 
 .postcode-embed {
+  position: relative;
   flex: 1 1 auto;
   min-height: 400px;
   height: calc(100dvh - 52px);
+}
+
+.postcode-guide {
+  position: absolute;
+  z-index: 3;
+  top: 114px;
+  bottom: auto;
+  left: 10px;
+  right: 4px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  height: auto;
+  pointer-events: none;
+}
+
+.postcode-guide[hidden],
+.postcode-guide-card[hidden] {
+  display: none;
+}
+
+.postcode-guide[data-postcode-guide-step="result"] {
+  top: 268px;
+  bottom: auto;
+  height: auto;
+  justify-content: center;
+}
+
+.postcode-guide-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-height: 72px;
+  height: auto;
+  padding: 12px 12px;
+  border: 2px solid #1f7a33;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.postcode-guide-card-input {
+  flex: 0 1 auto;
+  max-width: calc(100% - 126px);
+}
+
+.postcode-guide-card-input p {
+  white-space: nowrap;
+}
+
+.postcode-guide-card-search {
+  flex: 0 0 118px;
+  margin-left: auto;
+}
+
+.postcode-guide-card-result {
+  flex: 0 1 auto;
+  max-width: calc(100% - 16px);
+}
+
+.postcode-guide-card-result p {
+  white-space: nowrap;
+}
+
+.postcode-guide-num {
+  position: absolute;
+  top: -11px;
+  left: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #1f7a33;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.postcode-guide-arrow {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  color: #1f7a33;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.postcode-guide-card-search .postcode-guide-arrow {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.postcode-guide-card p {
+  margin: 0;
+  color: #111;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.04em;
+  text-align: center;
+  word-break: keep-all;
 }
 
 .form-message {

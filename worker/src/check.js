@@ -1,3 +1,4 @@
+import { alimtalkEventFor, buildAlimtalkMessage } from './alimtalk.js';
 import { assessConfirm, quoteOrder } from './pricing.js';
 import { HEADERS, orderToRow } from './sheets.js';
 
@@ -133,5 +134,37 @@ assert(sheetRow[12] === '결제완료', 'sheet order status');
 assert(sheetRow[20] === 'CJ대한통운', 'sheet courier');
 assert(sheetRow[22] === 'abc123def456', 'sheet order id');
 assert(orderToRow({ payment: { method: 'BANK' }, items: [] }, 'bank1234')[10] === '계좌이체', 'sheet bank method');
+
+const bankOrder = {
+  orderNumber: 'YM-20261225-AB12',
+  orderStatus: 'PENDING_PAYMENT',
+  customer: { name: '정재민', phone: '010-1234-5678' },
+  shippingAddress: {
+    zipcode: '04208',
+    address1: '서울 마포구 만리재로 101',
+    address2: '101',
+    request: '',
+  },
+  items: [{ productName: '백명란', optionLabel: '200g', quantity: 1 }],
+  pricing: { shippingFee: 4000, paidAmount: 14000 },
+  payment: { provider: 'BANK', method: 'BANK', status: 'PENDING' },
+};
+assert(alimtalkEventFor(bankOrder) === 'BANK_RECEIVED', 'bank order queues alimtalk');
+assert(alimtalkEventFor({
+  ...bankOrder,
+  orderStatus: 'PENDING_PAYMENT',
+  payment: { provider: 'TOSS', method: 'TOSS', status: 'PENDING' },
+}) === '', 'toss pending waits for payment');
+assert(alimtalkEventFor({
+  ...bankOrder,
+  orderStatus: 'PAID',
+  payment: { provider: 'TOSS', method: 'TOSS', status: 'PAID' },
+}) === 'TOSS_PAID', 'toss paid queues alimtalk');
+const bankMessage = buildAlimtalkMessage(bankOrder, 'BANK_RECEIVED');
+assert(bankMessage.phone === '01012345678', 'alimtalk phone');
+assert(bankMessage.itemsText === '백명란 / 200g · 1개', 'alimtalk items');
+assert(bankMessage.address === '(04208) 서울 마포구 만리재로 101 101', 'alimtalk address');
+assert(bankMessage.paidAmount === '14,000원', 'alimtalk amount');
+assert(bankMessage.request === '요청사항 없어요', 'alimtalk empty request');
 
 console.log('worker payment checks passed');

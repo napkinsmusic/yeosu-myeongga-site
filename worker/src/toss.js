@@ -81,7 +81,7 @@ async function confirmTossPayment({ secretKey, paymentKey, orderId, amount }) {
   ) {
     secretKey = secretKey.slice(1, -1).trim();
   }
-  if (!secretKey.startsWith('test_sk_')) {
+  if (!secretKey.startsWith('test_sk_') && !secretKey.startsWith('live_sk_')) {
     throw tossError({ code: 'INVALID_API_KEY' }, 500);
   }
   const { response, body } = await requestJson(TOSS_CONFIRM_URL, {

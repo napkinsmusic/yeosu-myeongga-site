@@ -180,6 +180,23 @@
           <button type="button" class="postcode-close" data-postcode-close>닫기</button>
         </div>
         <div class="postcode-embed" data-postcode-embed></div>
+        <div class="postcode-guide" data-postcode-guide data-postcode-guide-step="search">
+          <div class="postcode-guide-card postcode-guide-card-input">
+            <span class="postcode-guide-num" aria-hidden="true">1</span>
+            <span class="postcode-guide-arrow" aria-hidden="true">↑</span>
+            <p>주소를 입력하세요</p>
+          </div>
+          <div class="postcode-guide-card postcode-guide-card-search">
+            <span class="postcode-guide-num" aria-hidden="true">2</span>
+            <span class="postcode-guide-arrow" aria-hidden="true">↑</span>
+            <p>검색을<br>누르세요</p>
+          </div>
+          <div class="postcode-guide-card postcode-guide-card-result" hidden>
+            <span class="postcode-guide-num" aria-hidden="true">3</span>
+            <span class="postcode-guide-arrow" aria-hidden="true">↑</span>
+            <p>해당하는 주소를 눌러주세요</p>
+          </div>
+        </div>
       </div>
     `;
     document.body.append(layer);
@@ -187,9 +204,24 @@
     return layer;
   }
 
+  function setPostcodeGuideStep(step) {
+    const guide = document.querySelector('[data-postcode-guide]');
+    if (!guide) return;
+    const show = step === 'search' || step === 'result';
+    guide.hidden = !show;
+    if (!show) return;
+    guide.dataset.postcodeGuideStep = step;
+    guide.querySelectorAll('.postcode-guide-card-input, .postcode-guide-card-search').forEach((card) => {
+      card.hidden = step !== 'search';
+    });
+    const resultCard = guide.querySelector('.postcode-guide-card-result');
+    if (resultCard) resultCard.hidden = step !== 'result';
+  }
+
   function closePostcodeLayer() {
     const layer = document.querySelector('[data-postcode-layer]');
     if (layer) layer.hidden = true;
+    setPostcodeGuideStep('hidden');
     document.body.classList.remove('postcode-open');
   }
 
@@ -224,11 +256,13 @@
     const embed = layer.querySelector('[data-postcode-embed]');
     embed.replaceChildren();
     layer.hidden = false;
+    setPostcodeGuideStep('search');
     document.body.classList.add('postcode-open');
 
     new Postcode({
       oncomplete: applySelectedAddress,
       onclose: closePostcodeLayer,
+      onsearch: () => setPostcodeGuideStep('result'),
       width: '100%',
       height: '100%',
       animation: false,
