@@ -1,4 +1,5 @@
-import { alimtalkEventFor, buildAlimtalkMessage } from './alimtalk.js';
+import { deliverOrderNotification, notificationEventFor, buildOrderMessage } from './notify.js';
+import { buildSmsText } from './sms.js';
 import { assessConfirm, quoteOrder } from './pricing.js';
 import { HEADERS, orderToRow } from './sheets.js';
 
@@ -160,22 +161,41 @@ const bankOrder = {
   pricing: { shippingFee: 4000, paidAmount: 14000 },
   payment: { provider: 'BANK', method: 'BANK', status: 'PENDING' },
 };
-assert(alimtalkEventFor(bankOrder) === 'BANK_RECEIVED', 'bank order queues alimtalk');
-assert(alimtalkEventFor({
+assert(notificationEventFor(bankOrder) === 'BANK_RECEIVED', 'bank order queues notification');
+assert(notificationEventFor({
   ...bankOrder,
   orderStatus: 'PENDING_PAYMENT',
   payment: { provider: 'TOSS', method: 'TOSS', status: 'PENDING' },
 }) === '', 'toss pending waits for payment');
-assert(alimtalkEventFor({
+assert(notificationEventFor({
   ...bankOrder,
   orderStatus: 'PAID',
   payment: { provider: 'TOSS', method: 'TOSS', status: 'PAID' },
-}) === 'TOSS_PAID', 'toss paid queues alimtalk');
-const bankMessage = buildAlimtalkMessage(bankOrder, 'BANK_RECEIVED');
-assert(bankMessage.phone === '01012345678', 'alimtalk phone');
-assert(bankMessage.itemsText === '백명란 / 200g · 1개', 'alimtalk items');
-assert(bankMessage.address === '(04208) 서울 마포구 만리재로 101 101', 'alimtalk address');
-assert(bankMessage.paidAmount === '14,000원', 'alimtalk amount');
-assert(bankMessage.request === '요청사항 없어요', 'alimtalk empty request');
+}) === 'TOSS_PAID', 'toss paid queues notification');
+const bankMessage = buildOrderMessage(bankOrder, 'BANK_RECEIVED');
+assert(bankMessage.phone === '01012345678', 'notification phone');
+assert(bankMessage.itemsText === '백명란 / 200g · 1개', 'notification items');
+assert(bankMessage.address === '(04208) 서울 마포구 만리재로 101 101', 'notification address');
+assert(bankMessage.paidAmount === '14,000원', 'notification amount');
+assert(bankMessage.request === '요청사항 없어요', 'notification empty request');
+assert(buildSmsText(bankMessage).includes('193-121204-04-015'), 'sms bank account');
+
+const smsOnly = await deliverOrderNotification({ NOTIFY_CHANNEL: 'SMS' }, bankMessage, {
+  deliverAlimtalk: async () => ({ status: 'SENT' }),
+  deliverSms: async () => ({ status: 'SENT' }),
+});
+assert(smsOnly.channel === 'SMS' && smsOnly.fallback === false, 'sms channel stays on sms');
+
+const alimtalkSent = await deliverOrderNotification({ NOTIFY_CHANNEL: 'ALIMTALK' }, bankMessage, {
+  deliverAlimtalk: async () => ({ status: 'SENT' }),
+  deliverSms: async () => ({ status: 'SENT' }),
+});
+assert(alimtalkSent.channel === 'ALIMTALK' && alimtalkSent.fallback === false, 'alimtalk success skips sms');
+
+const alimtalkFallback = await deliverOrderNotification({ NOTIFY_CHANNEL: 'ALIMTALK' }, bankMessage, {
+  deliverAlimtalk: async () => ({ status: 'FAILED', reason: 'SEND_FAILED' }),
+  deliverSms: async () => ({ status: 'SENT' }),
+});
+assert(alimtalkFallback.channel === 'SMS' && alimtalkFallback.fallback === true, 'alimtalk failure falls back to sms');
 
 console.log('worker payment checks passed');

@@ -5,11 +5,11 @@ import {
   timestamp,
 } from './firestore.js';
 import {
-  alimtalkEventFor,
-  alreadyQueued,
-  buildAlimtalkMessage,
-  deliverAlimtalk,
-} from './alimtalk.js';
+  alreadyNotified,
+  buildOrderMessage,
+  deliverOrderNotification,
+  notificationEventFor,
+} from './notify.js';
 import { assessConfirm, buildOrderName, quoteOrder } from './pricing.js';
 import { syncOrderSheet } from './sheets.js';
 import { confirmTossPayment } from './toss.js';
@@ -175,7 +175,7 @@ async function publishOrder(env, orderId) {
   }
 }
 
-async function queueOrderAlimtalk(env, orderId) {
+async function queueOrderNotification(env, orderId) {
   const db = await database(env);
   const existing = await db.getDocument('orders', orderId);
   if (!existing) {
@@ -183,22 +183,25 @@ async function queueOrderAlimtalk(env, orderId) {
     error.status = 404;
     throw error;
   }
-  const event = alimtalkEventFor(existing.data);
+  const event = notificationEventFor(existing.data);
   if (!event) return { ok: true, skipped: true, reason: 'NOT_READY' };
-  if (alreadyQueued(existing.data, event)) {
-    return { ok: true, duplicated: true, status: existing.data.alimtalk.status, event };
+  if (alreadyNotified(existing.data, event, env)) {
+    const current = existing.data.notification || existing.data.alimtalk || {};
+    return { ok: true, duplicated: true, status: current.status, event };
   }
 
-  const message = buildAlimtalkMessage(existing.data, event);
-  const delivery = await deliverAlimtalk(env, message);
+  const message = buildOrderMessage(existing.data, event);
+  const delivery = await deliverOrderNotification(env, message);
   const now = timestamp();
   await db.commit(undefined, [{
     update: {
       name: db.name('orders', orderId),
       fields: encodeFields({
-        alimtalk: {
+        notification: {
           status: delivery.status,
           event,
+          channel: delivery.channel,
+          fallback: Boolean(delivery.fallback),
           phone: message.phone,
           reason: delivery.reason || '',
           payload: message,
@@ -207,20 +210,20 @@ async function queueOrderAlimtalk(env, orderId) {
         updatedAt: now,
       }),
     },
-    updateMask: { fieldPaths: ['alimtalk', 'updatedAt'] },
+    updateMask: { fieldPaths: ['notification', 'updatedAt'] },
     currentDocument: { exists: true },
   }]);
-  return { ok: true, status: delivery.status, event };
+  return { ok: true, status: delivery.status, event, channel: delivery.channel, fallback: Boolean(delivery.fallback) };
 }
 
-async function requestOrderAlimtalk(env, data) {
+async function requestOrderNotification(env, data) {
   const orderId = text(data?.orderId, 64);
   if (!/^[A-Za-z0-9_-]{6,64}$/.test(orderId)) {
     const error = new Error('주문을 확인해 주세요.');
     error.status = 400;
     throw error;
   }
-  return queueOrderAlimtalk(env, orderId);
+  return queueOrderNotification(env, orderId);
 }
 
 function orderResponse(orderId, order, duplicated) {
@@ -467,9 +470,9 @@ async function confirmOrder(env, data) {
   if (decision.duplicate) {
     await publishOrder(env, orderId);
     try {
-      await queueOrderAlimtalk(env, orderId);
+      await queueOrderNotification(env, orderId);
     } catch {
-      console.error('order alimtalk queue failed');
+      console.error('order notification failed');
     }
     return {
       orderId,
@@ -495,9 +498,9 @@ async function confirmOrder(env, data) {
   const committed = await commitInventory(db, orderId, paymentResult);
   await publishOrder(env, orderId);
   try {
-    await queueOrderAlimtalk(env, orderId);
+    await queueOrderNotification(env, orderId);
   } catch {
-    console.error('order alimtalk queue failed');
+    console.error('order notification failed');
   }
   return {
     orderId,
@@ -524,9 +527,9 @@ async function syncSavedOrder(env, data) {
   }
   await syncOrderSheet(env, serviceAccount(env), orderId);
   try {
-    await queueOrderAlimtalk(env, orderId);
+    await queueOrderNotification(env, orderId);
   } catch {
-    console.error('order alimtalk queue failed');
+    console.error('order notification failed');
   }
   return { ok: true };
 }
@@ -663,8 +666,8 @@ export default {
       if (request.method === 'POST' && url.pathname === '/orders/sync') {
         return jsonResponse(request, env, await syncSavedOrder(env, await readJson(request)));
       }
-      if (request.method === 'POST' && url.pathname === '/orders/alimtalk') {
-        return jsonResponse(request, env, await requestOrderAlimtalk(env, await readJson(request)));
+      if (request.method === 'POST' && (url.pathname === '/orders/notify' || url.pathname === '/orders/alimtalk')) {
+        return jsonResponse(request, env, await requestOrderNotification(env, await readJson(request)));
       }
       return jsonResponse(request, env, { error: '요청 주소를 확인해 주세요.' }, 404);
     } catch (error) {
