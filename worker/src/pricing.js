@@ -57,7 +57,8 @@ function quoteOrder(products, requestedItems) {
     };
   });
 
-  const shippingFee = productsTotal >= SHIPPING_FREE_FROM ? 0 : SHIPPING_FEE;
+  const testOnly = items.length > 0 && items.every((item) => item.productId === 'payment-test-700');
+  const shippingFee = testOnly || productsTotal >= SHIPPING_FREE_FROM ? 0 : SHIPPING_FEE;
   const paidAmount = productsTotal + shippingFee;
   if (paidAmount < CARD_MINIMUM_AMOUNT) {
     const error = new Error('카드 결제 최소 금액은 100원입니다.');

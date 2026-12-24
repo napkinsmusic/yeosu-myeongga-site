@@ -26,11 +26,12 @@
     return Number.isFinite(price) ? price : null;
   }
 
-  function getShippingFee(productAmount) {
+  function getShippingFee(productAmount, items = []) {
     const freeFrom = Number(shopConfig.shippingFreeFrom) || 70000;
     const configuredFee = Number(shopConfig.shippingFee);
     const shippingFee = Number.isFinite(configuredFee) ? configuredFee : 4000;
-    return productAmount >= freeFrom ? 0 : shippingFee;
+    const testOnly = items.length > 0 && items.every((item) => item.product?.id === 'payment-test-700');
+    return testOnly || productAmount >= freeFrom ? 0 : shippingFee;
   }
 
   const validItems = purchaseItems.flatMap((purchaseItem) => {
@@ -105,7 +106,7 @@
     productsContainer.append(article);
   });
 
-  const shippingFee = hasValidPrice ? getShippingFee(productsTotal) : 0;
+  const shippingFee = hasValidPrice ? getShippingFee(productsTotal, validItems) : 0;
   document.querySelector('[data-checkout-products-total]').textContent =
     hasValidPrice ? formatWon(productsTotal) : '가격 준비 중';
   document.querySelector('[data-checkout-shipping]').textContent =

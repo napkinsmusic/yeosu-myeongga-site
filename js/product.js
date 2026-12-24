@@ -46,7 +46,7 @@
     const freeFrom = Number(shopConfig.shippingFreeFrom) || 70000;
     const configuredFee = Number(shopConfig.shippingFee);
     const shippingFee = Number.isFinite(configuredFee) ? configuredFee : 4000;
-    return productAmount >= freeFrom ? 0 : shippingFee;
+    return product.id === 'payment-test-700' || productAmount >= freeFrom ? 0 : shippingFee;
   }
 
   document.body.classList.toggle('has-draft-product', isDraft);
@@ -97,13 +97,13 @@
       shortDescription.hidden = true;
     }
   }
-  const shippingNotice =
-    shopConfig.shippingNotice ||
-    '4,000원 (7만원 이상 무료 · 제주 +2,000원)';
+  const shippingNotice = product.id === 'payment-test-700'
+    ? '무료배송'
+    : (shopConfig.shippingNotice || '4,000원 (7만원 이상 무료 · 제주 +2,000원)');
   setText(
     '[data-product-shipping]',
     shippingNotice,
-    '4,000원 (7만원 이상 무료 · 제주 +2,000원)',
+    shippingNotice,
   );
   setText('[data-product-manufacturer]', product.manufacturer);
 

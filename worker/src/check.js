@@ -30,6 +30,17 @@ const free = quoteOrder([{
 assert(free.shippingFee === 0, 'free shipping');
 assert(free.paidAmount === 70000, 'free shipping total');
 
+const testProduct = quoteOrder([{
+  name: '700원 테스트 상품',
+  price: 700,
+  salePrice: null,
+  options: [],
+  thumbnail: '',
+}], [{ productId: 'payment-test-700', quantity: 1, optionId: '' }]);
+assert(testProduct.productsTotal === 700, 'test product total');
+assert(testProduct.shippingFee === 0, 'test product has no shipping');
+assert(testProduct.paidAmount === 700, 'test product paid amount');
+
 const pending = {
   inventoryCommitted: false,
   orderStatus: 'PENDING_PAYMENT',

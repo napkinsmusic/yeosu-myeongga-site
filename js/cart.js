@@ -19,11 +19,12 @@
     return Number.isFinite(price) ? price : null;
   }
 
-  function getShippingFee(productAmount) {
+  function getShippingFee(productAmount, lines = []) {
     const freeFrom = Number(shopConfig.shippingFreeFrom) || 70000;
     const configuredFee = Number(shopConfig.shippingFee);
     const shippingFee = Number.isFinite(configuredFee) ? configuredFee : 4000;
-    return productAmount >= freeFrom ? 0 : shippingFee;
+    const testOnly = lines.length > 0 && lines.every((line) => line.productId === 'payment-test-700');
+    return testOnly || productAmount >= freeFrom ? 0 : shippingFee;
   }
 
   function resolveLines() {
@@ -145,7 +146,7 @@
       list.append(article);
     });
 
-    const shippingFee = getShippingFee(productsTotal);
+    const shippingFee = getShippingFee(productsTotal, lines);
     const shippingElement = document.querySelector('[data-cart-shipping]');
     document.querySelector('[data-cart-products-total]').textContent = formatWon(productsTotal);
     shippingElement.textContent = shippingFee === 0 ? '무료배송' : formatWon(shippingFee);

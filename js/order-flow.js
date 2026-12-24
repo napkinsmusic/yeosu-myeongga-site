@@ -39,12 +39,13 @@
     };
   }
 
-  function getShippingFee(productAmount) {
+  function getShippingFee(productAmount, items = []) {
     const shop = global.SHOP_CONFIG ?? {};
     const freeFrom = Number(shop.shippingFreeFrom) || 70000;
     const configuredFee = Number(shop.shippingFee);
     const shippingFee = Number.isFinite(configuredFee) ? configuredFee : 4000;
-    return productAmount >= freeFrom ? 0 : shippingFee;
+    const testOnly = items.length > 0 && items.every((item) => item.product?.id === 'payment-test-700');
+    return testOnly || productAmount >= freeFrom ? 0 : shippingFee;
   }
 
   function saveLocalOrder(order) {
@@ -428,7 +429,7 @@
     });
     const productsTotal = items.reduce((sum, item) => sum + item.subtotal, 0);
     const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
-    const shippingFee = getShippingFee(productsTotal);
+    const shippingFee = getShippingFee(productsTotal, items);
     const first = items[0];
     return {
       items,
