@@ -102,6 +102,8 @@
     'tilefish',
     'croaker',
     'hairtail-jeotgal',
+    // 700원 결제 테스트 상품. 없애려면 이 항목과 아래 payment-test-700 상품을 지우면 됩니다.
+    'payment-test-700',
   ].map((id, index) => [id, index]));
 
   const hiddenProductIds = new Set([
@@ -202,6 +204,34 @@
     isVisible: true,
     isDeleted: false,
     isDraft: true,
+  });
+
+  // 700원 결제 테스트 상품. 목록 맨 아래에 두고, 테스트가 끝나면 이 상품을 지우면 됩니다.
+  products.push({
+    id: 'payment-test-700',
+    productCode: 'YM-TEST-700',
+    name: '700원 테스트 상품',
+    category: 'side-dish',
+    price: 700,
+    originalPrice: 700,
+    salePrice: null,
+    description: '결제 테스트용 상품입니다.',
+    shortDescription: '결제 테스트용 상품입니다.',
+    images: [],
+    thumbnail: '',
+    video: '',
+    stock: null,
+    isSoldOut: false,
+    isFeatured: false,
+    featuredOrder: null,
+    shippingFee: null,
+    origin: '',
+    manufacturer: '(주)전남산업콘텐츠연구원',
+    storageMethod: '',
+    displayOrder: 99,
+    isVisible: true,
+    isDeleted: false,
+    isDraft: false,
   });
 
   const productDraftExtras = {
