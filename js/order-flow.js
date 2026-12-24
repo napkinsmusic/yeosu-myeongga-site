@@ -122,6 +122,7 @@
     postcodeListening: false,
     postcodeApplying: false,
     thanksTimer: null,
+    thanksTypeTimer: null,
     farewellTimer: null,
     receivedOrder: null,
     paymentConfig: null,
@@ -242,9 +243,13 @@
     }
   }
 
+  function thanksMessageText(name) {
+    return name ? `반갑습니다, ${name} 고객님!` : '반갑습니다.';
+  }
+
   function updateThanksMessage(name) {
     const message = $('[data-order-thanks-message]');
-    if (message) message.textContent = name ? `반갑습니다, ${name} 고객님!` : '반갑습니다.';
+    if (message) message.textContent = thanksMessageText(name);
   }
 
   function clearThanksTimer() {
@@ -254,17 +259,61 @@
     }
   }
 
+  function clearThanksTypeTimer() {
+    if (state.thanksTypeTimer) {
+      window.clearTimeout(state.thanksTypeTimer);
+      state.thanksTypeTimer = null;
+    }
+  }
+
+  function playThanksGif() {
+    const gif = $('[data-order-thanks-gif]');
+    if (!gif) return;
+    const base = (gif.getAttribute('src') || assetUrl('./assets/images/인사.gif')).split('?')[0];
+    gif.src = `${base}?t=${Date.now()}`;
+  }
+
+  function startThanksTyping(fullText) {
+    const message = $('[data-order-thanks-message]');
+    if (!message) return 0;
+
+    clearThanksTypeTimer();
+    message.classList.add('is-visible');
+
+    const reduceMotion = global.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduceMotion) {
+      message.textContent = fullText;
+      return 0;
+    }
+
+    message.textContent = '';
+    let index = 0;
+    const typeNext = () => {
+      index += 1;
+      message.textContent = fullText.slice(0, index);
+      if (index < fullText.length) {
+        state.thanksTypeTimer = window.setTimeout(typeNext, 68);
+        return;
+      }
+      state.thanksTypeTimer = null;
+    };
+    state.thanksTypeTimer = window.setTimeout(typeNext, 160);
+    return fullText.length * 68 + 160;
+  }
+
   function resetThanksMessage() {
     const dialog = $('.order-step-dialog');
     const thanks = $('[data-order-step="thanks"]');
     const phone = $('[data-order-step="phone"]');
     const back = $('[data-order-prev]');
     const message = $('[data-order-thanks-message]');
+    clearThanksTypeTimer();
     dialog?.classList.remove('is-crossfading');
     thanks?.classList.remove('is-crossfade-out');
     phone?.classList.remove('is-crossfade-in');
     back?.classList.remove('is-crossfade-in');
-    message?.classList.remove('is-visible', 'is-shimmer');
+    message?.classList.remove('is-visible');
+    if (message) message.textContent = '';
   }
 
   function beginPhoneCrossfade(next, dialog, thanks, phone, back, message) {
@@ -287,7 +336,7 @@
       thanks?.classList.remove('is-crossfade-out');
       phone?.classList.remove('is-crossfade-in');
       back?.classList.remove('is-crossfade-in');
-      message?.classList.remove('is-visible', 'is-shimmer');
+      message?.classList.remove('is-visible');
       next();
     }, 980);
   }
@@ -295,7 +344,8 @@
   function showThanksThen(next) {
     clearThanksTimer();
     resetThanksMessage();
-    updateThanksMessage(readDraft().customerName || '');
+    const fullText = thanksMessageText(readDraft().customerName || '');
+    playThanksGif();
     showStep('thanks');
 
     const dialog = $('.order-step-dialog');
@@ -303,30 +353,21 @@
     const phone = $('[data-order-step="phone"]');
     const back = $('[data-order-prev]');
     const message = $('[data-order-thanks-message]');
-
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        message?.classList.add('is-visible');
-      });
-    });
+    const typeMs = startThanksTyping(fullText);
 
     state.thanksTimer = window.setTimeout(() => {
-      message?.classList.add('is-shimmer');
+      if (cameFromReview()) {
+        message?.classList.remove('is-visible');
+        state.thanksTimer = window.setTimeout(() => {
+          state.thanksTimer = null;
+          resetThanksMessage();
+          next();
+        }, 450);
+        return;
+      }
 
-      state.thanksTimer = window.setTimeout(() => {
-        if (cameFromReview()) {
-          message?.classList.remove('is-visible', 'is-shimmer');
-          state.thanksTimer = window.setTimeout(() => {
-            state.thanksTimer = null;
-            resetThanksMessage();
-            next();
-          }, 450);
-          return;
-        }
-
-        beginPhoneCrossfade(next, dialog, thanks, phone, back, message);
-      }, 2000);
-    }, 1050);
+      beginPhoneCrossfade(next, dialog, thanks, phone, back, message);
+    }, typeMs + 2200);
   }
 
   function updateAddressPreview(draft = readDraft()) {
