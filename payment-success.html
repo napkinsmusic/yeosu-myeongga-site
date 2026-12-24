@@ -6,22 +6,37 @@
   <meta name="description" content="여수명가 결제 확인" />
   <title>결제 확인 | 여수명가</title>
   <link rel="stylesheet" href="./css/style.css?v=4" />
-  <link rel="stylesheet" href="./css/order-complete.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap" />
+  <link rel="stylesheet" href="./css/order-complete.css?v=9" />
 </head>
 <body class="subpage" data-payment-result="success">
   <header class="site-header">
     <span></span>
-    <a class="brand-logo" href="./index.html">
+    <a class="brand-logo" href="./index.html" data-home-link>
       <img src="./assets/images/logo.png" alt="여수명가" />
     </a>
     <nav class="header-right" aria-label="빠른 메뉴">
-      <a class="header-action" href="./index.html#all-products">쇼핑 계속하기</a>
+      <a class="header-action" href="./index.html" data-home-link>홈으로</a>
     </nav>
   </header>
 
   <main class="complete-page">
     <section class="complete-loading" data-payment-pending>
       <p>결제를 확인하고 있습니다.</p>
+    </section>
+    <section class="complete-success" data-payment-success hidden>
+      <h1>
+        <span data-payment-thanks-name>감사합니다.</span>
+        <span>결제가 완료되었습니다.</span>
+      </h1>
+      <img class="complete-success-gif" src="./assets/images/인사.gif" alt="" />
+      <p>
+        <span>문자로 주문정보를</span>
+        <span>전송드리겠습니다.</span>
+      </p>
+      <button class="outline-button" type="button" data-payment-confirm>확인</button>
     </section>
     <section class="complete-error" data-payment-error hidden>
       <h1>결제를 확인하지 못했습니다</h1>
@@ -32,6 +47,6 @@
 
   <script src="./js/payment-public.js?v=2"></script>
   <script src="./js/services/payment-service.js?v=2"></script>
-  <script src="./js/payment-result.js?v=1"></script>
+  <script src="./js/payment-result.js?v=4"></script>
 </body>
 </html>

@@ -1253,7 +1253,7 @@
     }
 
     if (order.paymentStatus === 'PAID' || order.orderStatus === 'PAID') {
-      global.location.assign(`./order-complete.html?orderId=${encodeURIComponent(order.orderId)}`);
+      global.location.assign('./payment-success.html?paid=1');
       return;
     }
 
