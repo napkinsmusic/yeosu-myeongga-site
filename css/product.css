@@ -964,14 +964,14 @@
   display: grid;
   gap: 8px;
   padding: 12px;
-  border: 2px solid #2f9e44;
+  border: 3px solid #2f9e44;
   border-radius: 14px;
-  background: rgba(47, 158, 68, 0.06);
+  background: #fff;
   animation: order-input-guide-in 0.45s ease;
 }
 
 .order-step-field > span {
-  color: #1f7a33;
+  color: #111;
   font-size: 13px;
   font-weight: 700;
 }
@@ -980,23 +980,23 @@
   width: 100%;
   min-height: 52px;
   padding: 12px 14px;
-  border: 1px solid #2f9e44;
+  border: 1px solid #222;
   border-radius: 12px;
   background: #fff;
+  color: #111;
   font-size: 18px;
   font-weight: 600;
 }
 
 .order-step-field input::placeholder {
-  color: #9bc7a4;
+  color: #888;
   font-weight: 400;
   opacity: 1;
 }
 
 .order-step-field input:focus {
-  border-color: #2f9e44;
-  outline: 3px solid rgba(47, 158, 68, 0.28);
-  outline-offset: 1px;
+  border-color: #111;
+  outline: none;
   box-shadow: none;
 }
 

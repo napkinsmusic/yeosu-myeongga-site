@@ -77,16 +77,23 @@
 .thanks-photo {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 2 / 1;
   overflow: hidden;
   background: #f3f2ef;
 }
 
 .thanks-photo img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center center;
+}
+
+.thanks-photo .thanks-copy,
+.thanks-banner.is-motion-ready .thanks-photo .thanks-copy,
+.thanks-banner.is-motion-ready.is-copy-visible .thanks-photo .thanks-copy {
+  top: 72%;
 }
 
 .thanks-banner .thanks-logo {
