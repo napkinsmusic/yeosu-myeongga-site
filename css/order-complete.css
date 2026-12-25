@@ -22,6 +22,29 @@
   text-align: center;
 }
 
+.complete-loading[hidden],
+.complete-success[hidden],
+.complete-error[hidden] {
+  display: none !important;
+}
+
+.complete-spinner {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 20px;
+  border: 3px solid #e5e5e5;
+  border-top-color: #111;
+  border-radius: 50%;
+  animation: complete-spin 0.8s linear infinite;
+}
+
+@keyframes complete-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .complete-success {
   padding: 72px 0 96px;
 }

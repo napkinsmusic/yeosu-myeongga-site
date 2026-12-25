@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap" />
-  <link rel="stylesheet" href="./css/order-complete.css?v=14" />
+  <link rel="stylesheet" href="./css/order-complete.css?v=15" />
 </head>
 <body class="subpage" data-payment-result="success">
   <header class="site-header">
@@ -23,8 +23,9 @@
   </header>
 
   <main class="complete-page">
-    <section class="complete-loading" data-payment-pending>
-      <p>결제를 확인하고 있습니다.</p>
+    <section class="complete-loading" data-payment-pending aria-live="polite">
+      <span class="complete-spinner" aria-hidden="true"></span>
+      <p>결제를 확인하고 있습니다.<br />잠시만 기다려 주세요.</p>
     </section>
     <section class="complete-success" data-payment-success hidden>
       <h1>
