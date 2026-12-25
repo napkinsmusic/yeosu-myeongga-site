@@ -1517,6 +1517,25 @@ body.postcode-open {
   margin-top: 16px;
 }
 
+.payment-soon-dialog.payment-notice-dialog {
+  padding-right: 16px;
+  padding-left: 16px;
+}
+
+.payment-soon-dialog .payment-notice-text {
+  font-size: min(15px, calc((100vw - 72px) / 21));
+}
+
+.payment-notice-text span {
+  display: block;
+  white-space: nowrap;
+}
+
+.payment-notice-text .payment-notice-emphasis {
+  color: #111;
+  font-weight: 600;
+}
+
 .payment-soon-dialog .purchase-button {
   width: 100%;
   margin-top: 22px;

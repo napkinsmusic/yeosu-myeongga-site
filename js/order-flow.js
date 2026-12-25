@@ -533,6 +533,7 @@
     resetFarewellMessage();
     closePostcodeLayer();
     closeCardSoon();
+    closePaymentNotice();
     const root = modal();
     if (!root) return;
     root.classList.remove('is-open');
@@ -620,6 +621,56 @@
     if (!paymentModal) return;
     paymentModal.classList.add('is-open');
     paymentModal.setAttribute('aria-hidden', 'false');
+  }
+
+  function ensurePaymentNotice() {
+    let notice = $('[data-payment-notice]');
+    if (notice) return notice;
+    notice = document.createElement('div');
+    notice.className = 'payment-soon-modal';
+    notice.setAttribute('aria-hidden', 'true');
+    notice.setAttribute('data-payment-notice', '');
+    notice.innerHTML = `
+      <div class="payment-soon-dialog payment-notice-dialog" role="dialog" aria-modal="true" aria-labelledby="payment-notice-title">
+        <h2 id="payment-notice-title">결제 전 꼭 확인해 주세요</h2>
+        <p class="payment-notice-text">
+          <span><b class="payment-notice-emphasis">신선·냉장/냉동식품 특성상</b> 출고 준비 이후</span>
+          <span>단순 변심으로 <b class="payment-notice-emphasis">취소·반품·환불이 불가합니다.</b></span>
+        </p>
+        <p class="payment-notice-text">
+          <span>(상품 불량·오배송 등 판매자 귀책 사유는</span>
+          <span>100% 교환·환불 처리해 드립니다.)</span>
+        </p>
+        <button class="purchase-button primary order-step-next" type="button" data-payment-notice-confirm>확인</button>
+        <button class="payment-soon-dismiss" type="button" data-payment-notice-close>돌아가기</button>
+      </div>
+    `;
+    document.body.appendChild(notice);
+    $('[data-payment-notice-confirm]', notice).addEventListener('click', () => {
+      closePaymentNotice();
+      submitOrder();
+    });
+    $('[data-payment-notice-close]', notice).addEventListener('click', closePaymentNotice);
+    notice.addEventListener('click', (event) => {
+      if (event.target === notice) closePaymentNotice();
+    });
+    return notice;
+  }
+
+  function openPaymentNotice() {
+    if (state.submitting) return;
+    const notice = ensurePaymentNotice();
+    notice.classList.add('is-open');
+    notice.setAttribute('aria-hidden', 'false');
+    $('[data-payment-notice-confirm]', notice)?.focus();
+  }
+
+  function closePaymentNotice() {
+    const notice = $('[data-payment-notice]');
+    if (!notice?.classList.contains('is-open')) return false;
+    notice.classList.remove('is-open');
+    notice.setAttribute('aria-hidden', 'true');
+    return true;
   }
 
   function setPostcodeBlocking(open) {
@@ -1466,7 +1517,7 @@
     $('[data-order-address-preview]', root)?.addEventListener('click', openAddressSearch);
     $('[data-order-address-yes]', root)?.addEventListener('click', () => afterConfirm('request'));
     $('[data-order-address-edit]', root)?.addEventListener('click', goBack);
-    $('[data-order-submit]', root)?.addEventListener('click', submitOrder);
+    $('[data-order-submit]', root)?.addEventListener('click', openPaymentNotice);
     $('[data-order-copy-account]', root)?.addEventListener('click', copyAccountNumber);
 
     const paymentModal = $('[data-payment-modal]');
@@ -1509,6 +1560,7 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !state.open) return;
+      if (closePaymentNotice()) return;
       if (closeCardSoon()) return;
       if ($('[data-postcode-layer]') && !$('[data-postcode-layer]').hidden) {
         closePostcodeLayer();
