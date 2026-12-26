@@ -48,6 +48,7 @@ function buildOrderMessage(order, event) {
     phone,
     orderNumber: String(order?.orderNumber || '').trim(),
     customerName: String(order?.customer?.name || '').trim(),
+    customerPhone: String(order?.customer?.phone || order?.shippingAddress?.phone || '').trim(),
     itemsText: items.map(itemLine).join(', '),
     quantityText: `${quantity}개`,
     address: addressText(order?.shippingAddress),

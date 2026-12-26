@@ -67,8 +67,15 @@ function normalizeRequest(data) {
     error.status = 400;
     throw error;
   }
+  const requestedMethod = String(data?.paymentMethod || 'TOSS').trim().toUpperCase();
+  if (requestedMethod !== 'TOSS' && requestedMethod !== 'BANK') {
+    const error = new Error('결제수단을 확인해 주세요.');
+    error.status = 400;
+    throw error;
+  }
   return {
     clientOrderKey,
+    paymentMethod: requestedMethod,
     customer: {
       name: text(customer.name, 50),
       phone: phone(customer.phone),
@@ -226,16 +233,35 @@ async function requestOrderNotification(env, data) {
   return queueOrderNotification(env, orderId);
 }
 
+function orderPaymentMethod(order) {
+  const provider = String(order?.payment?.provider || '').trim().toUpperCase();
+  const method = String(order?.payment?.method || '').trim().toUpperCase();
+  if (provider === 'BANK' || method === 'BANK' || method === '계좌이체') return 'BANK';
+  return 'TOSS';
+}
+
 function orderResponse(orderId, order, duplicated) {
   return {
     orderId,
     orderNumber: order.orderNumber,
     status: order.orderStatus || 'PENDING_PAYMENT',
     paymentStatus: order.payment?.status || 'PENDING',
+    paymentMethod: orderPaymentMethod(order),
     duplicated,
     paidAmount: order.pricing?.paidAmount ?? null,
     orderName: buildOrderName(order.items || []),
   };
+}
+
+async function finishCreatedOrder(env, orderId, paymentMethod) {
+  await publishOrder(env, orderId);
+  if (paymentMethod === 'BANK') {
+    try {
+      await queueOrderNotification(env, orderId);
+    } catch {
+      console.error('order notification failed');
+    }
+  }
 }
 
 async function createOrder(env, data) {
@@ -261,14 +287,24 @@ async function createOrder(env, data) {
         error.status = 409;
         throw error;
       }
-      await publishOrder(env, existing.id);
+      if (orderPaymentMethod(existing.data) !== payload.paymentMethod) {
+        const error = new Error('결제수단이 변경되었습니다. 이전 단계로 돌아가 다시 주문해 주세요.');
+        error.status = 409;
+        throw error;
+      }
+      await finishCreatedOrder(env, existing.id, payload.paymentMethod);
       return orderResponse(existing.id, existing.data, true);
     }
 
-    const quote = quoteOrder(productDocs.map((doc) => doc?.data || null), payload.items);
+    const quote = quoteOrder(
+      productDocs.map((doc) => doc?.data || null),
+      payload.items,
+      { requireCardMinimum: payload.paymentMethod !== 'BANK' },
+    );
     const sequence = Number(counterDoc?.data?.sequence || 0) + 1;
     const orderNumber = `YM-${dateKey}-${String(sequence).padStart(5, '0')}`;
     const now = timestamp();
+    const bankOrder = payload.paymentMethod === 'BANK';
     const order = {
       orderId,
       orderNumber,
@@ -282,9 +318,9 @@ async function createOrder(env, data) {
         paidAmount: quote.paidAmount,
       },
       payment: {
-        provider: 'TOSS',
+        provider: bankOrder ? 'BANK' : 'TOSS',
         paymentKey: null,
-        method: 'TOSS',
+        method: bankOrder ? 'BANK' : 'TOSS',
         status: 'PENDING',
         approvedAt: null,
       },
@@ -294,8 +330,10 @@ async function createOrder(env, data) {
       testOrder: false,
       createdAt: now,
       updatedAt: now,
-      expiresAt: timestamp(new Date(Date.now() + 24 * 60 * 60 * 1000)),
     };
+    if (!bankOrder) {
+      order.expiresAt = timestamp(new Date(Date.now() + 24 * 60 * 60 * 1000));
+    }
     try {
       await db.commit(transaction, [
         {
@@ -322,7 +360,7 @@ async function createOrder(env, data) {
           currentDocument: { exists: false },
         },
       ]);
-      await publishOrder(env, orderId);
+      await finishCreatedOrder(env, orderId, payload.paymentMethod);
       return orderResponse(orderId, order, false);
     } catch (error) {
       if (error.retry && attempt === 0) continue;

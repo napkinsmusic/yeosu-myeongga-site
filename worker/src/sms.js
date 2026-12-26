@@ -10,6 +10,12 @@ function smsApiReady(env) {
   );
 }
 
+function shippingText(message) {
+  const fee = String(message?.shippingFee || '').trim();
+  if (!fee || fee === '0원') return '무료배송';
+  return fee;
+}
+
 function buildSmsText(message) {
   if (message?.event === 'TOSS_PAID') {
     return [
@@ -21,13 +27,24 @@ function buildSmsText(message) {
   }
   return [
     '[여수명가] 주문이 접수되었습니다.',
+    '',
+    `입금할 금액 ${message.paidAmount || ''}`.trim(),
+    `은행명 ${BANK_NAME}`,
+    `법인 계좌번호 ${BANK_ACCOUNT}`,
+    `예금주 ${BANK_HOLDER}`,
+    '',
     `주문번호 ${message.orderNumber || ''}`.trim(),
-    message.itemsText || '',
-    `입금금액 ${message.paidAmount || ''}`.trim(),
-    `${BANK_NAME} ${BANK_ACCOUNT}`,
-    BANK_HOLDER,
+    `상품 ${message.itemsText || ''}`.trim(),
+    `수량 ${message.quantityText || ''}`.trim(),
+    `이름 ${message.customerName || ''}`.trim(),
+    `연락처 ${message.customerPhone || message.phone || ''}`.trim(),
+    `배송지 ${message.address || ''}`.trim(),
+    `요청사항 ${message.request || ''}`.trim(),
+    `배송비 ${shippingText(message)}`,
+    `총액 ${message.paidAmount || ''}`.trim(),
+    '',
     '입금이 확인되면 상품을 보내드립니다.',
-  ].filter(Boolean).join('\n');
+  ].join('\n');
 }
 
 async function deliverSms(env, message) {

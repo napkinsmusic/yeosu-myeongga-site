@@ -33,7 +33,7 @@ function resolveProductPrice(product, optionId) {
   return { price, optionLabel: '' };
 }
 
-function quoteOrder(products, requestedItems) {
+function quoteOrder(products, requestedItems, options = {}) {
   let productsTotal = 0;
   const items = requestedItems.map((requested, index) => {
     const product = products[index];
@@ -60,7 +60,7 @@ function quoteOrder(products, requestedItems) {
   const testOnly = items.length > 0 && items.every((item) => item.productId === 'payment-test-700');
   const shippingFee = testOnly || productsTotal >= SHIPPING_FREE_FROM ? 0 : SHIPPING_FEE;
   const paidAmount = productsTotal + shippingFee;
-  if (paidAmount < CARD_MINIMUM_AMOUNT) {
+  if (options.requireCardMinimum !== false && paidAmount < CARD_MINIMUM_AMOUNT) {
     const error = new Error('카드 결제 최소 금액은 100원입니다.');
     error.status = 400;
     throw error;

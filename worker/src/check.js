@@ -42,6 +42,15 @@ assert(testProduct.productsTotal === 700, 'test product total');
 assert(testProduct.shippingFee === 0, 'test product has no shipping');
 assert(testProduct.paidAmount === 700, 'test product paid amount');
 
+const bankQuote = quoteOrder([{
+  name: '700원 테스트 상품',
+  price: 700,
+  salePrice: null,
+  options: [],
+  thumbnail: '',
+}], [{ productId: 'payment-test-700', quantity: 1, optionId: '' }], { requireCardMinimum: false });
+assert(bankQuote.paidAmount === 700, 'bank quote keeps server price');
+
 const pending = {
   inventoryCommitted: false,
   orderStatus: 'PENDING_PAYMENT',
@@ -178,7 +187,13 @@ assert(bankMessage.itemsText === '백명란 / 200g · 1개', 'notification items
 assert(bankMessage.address === '(04208) 서울 마포구 만리재로 101 101', 'notification address');
 assert(bankMessage.paidAmount === '14,000원', 'notification amount');
 assert(bankMessage.request === '요청사항 없어요', 'notification empty request');
-assert(buildSmsText(bankMessage).includes('193-121204-04-015'), 'sms bank account');
+const bankSms = buildSmsText(bankMessage);
+assert(bankSms.includes('입금할 금액 14,000원'), 'sms bank amount');
+assert(bankSms.includes('은행명 기업은행'), 'sms bank name');
+assert(bankSms.includes('법인 계좌번호 193-121204-04-015'), 'sms bank account');
+assert(bankSms.includes('예금주 (주)전남산업콘텐츠연구원'), 'sms bank holder');
+assert(bankSms.includes('배송지 (04208) 서울 마포구 만리재로 101 101'), 'sms bank address');
+assert(bankSms.includes('상품 백명란 / 200g · 1개'), 'sms bank items');
 
 const smsOnly = await deliverOrderNotification({ NOTIFY_CHANNEL: 'SMS' }, bankMessage, {
   deliverAlimtalk: async () => ({ status: 'SENT' }),

@@ -6,7 +6,10 @@
   <meta name="description" content="여수명가 상품 상세정보" />
   <title>상품 상세 | 여수명가</title>
   <link rel="stylesheet" href="../css/style.css?v=11" />
-  <link rel="stylesheet" href="../css/product.css?v=55" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="../css/product.css?v=57" />
   <link rel="stylesheet" href="../css/cart.css?v=4" />
   <link rel="stylesheet" href="./css/mobile.css?v=44" />
   <script>window.YEOSU_ASSET_ROOT = "../";</script>
@@ -394,15 +397,16 @@
       </section>
 
       <section data-order-step="farewell" hidden>
-        <p class="order-farewell-message" data-order-farewell-message>
-          주문하신 내용<br />
-          문자로 전송드렸습니다!<br />
-          <br />
-          입금이 확인되면<br />
-          상품을 보내드릴게요<br />
-          <br />
-          <span>감사합니다!</span>
-        </p>
+        <div class="order-farewell">
+          <h2 class="order-farewell-title" data-order-farewell-thanks>감사합니다.</h2>
+          <img class="order-farewell-gif" data-order-farewell-gif src="../assets/images/인사.gif" alt="" />
+          <p class="order-farewell-message" data-order-farewell-message>
+            <span>주문하신 내용</span>
+            <span>문자로 전송드렸습니다!</span>
+            <span class="order-farewell-emphasis">입금이 확인되면</span>
+            <span class="order-farewell-emphasis">상품을 보내드릴게요</span>
+          </p>
+        </div>
       </section>
 
       <button class="order-step-back" type="button" data-order-prev hidden>이전 단계</button>
@@ -448,11 +452,11 @@
   <script src="../js/cart-service.js"></script>
   <script src="../js/purchase-service.js?v=3"></script>
   <script src="../js/payment-public.js?v=2"></script>
-  <script src="../js/services/order-service.js?v=36"></script>
+  <script src="../js/services/order-service.js?v=37"></script>
   <script src="../js/services/payment-service.js?v=2"></script>
   <script src="../js/main.js?v=6"></script>
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" data-postcode-script></script>
-  <script src="../js/order-flow.js?v=52"></script>
+  <script src="../js/order-flow.js?v=55"></script>
   <script src="../js/product.js?v=33"></script>
 </body>
 </html>

@@ -920,7 +920,19 @@
     }
   }
 
+  function farewellThanksText(name) {
+    return name ? `감사합니다, ${name} 고객님.` : '감사합니다.';
+  }
+
+  function playFarewellGif() {
+    const gif = $('[data-order-farewell-gif]');
+    if (!gif) return;
+    const base = (gif.getAttribute('src') || assetUrl('./assets/images/인사.gif')).split('?')[0];
+    gif.src = `${base}?t=${Date.now()}`;
+  }
+
   function resetFarewellMessage() {
+    $('[data-order-step="farewell"] .order-farewell')?.classList.remove('is-visible');
     $('[data-order-farewell-message]')?.classList.remove('is-visible');
   }
 
@@ -929,10 +941,15 @@
     resetFarewellMessage();
     const receiptNote = $('[data-order-receipt-message]');
     if (receiptNote) receiptNote.textContent = '';
+    const thanks = $('[data-order-farewell-thanks]');
+    if (thanks) thanks.textContent = farewellThanksText(String(readDraft().customerName || '').trim());
+    playFarewellGif();
     goTo('farewell');
+    const farewell = $('[data-order-step="farewell"] .order-farewell');
     const message = $('[data-order-farewell-message]');
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
+        farewell?.classList.add('is-visible');
         message?.classList.add('is-visible');
       });
     });
@@ -1406,7 +1423,9 @@
         submitButton.disabled = false;
         submitButton.textContent = '네, 주문할게요';
       }
-      const detail = saveError?.code ? ` (${saveError.code})` : '';
+      const detail = saveError?.message
+        ? ` ${saveError.message}`
+        : (saveError?.code ? ` (${saveError.code})` : '');
       setError(`주문이 관리자에 전달되지 않았습니다. 잠시 후 다시 눌러 주세요.${detail}`);
       return;
     }
@@ -1420,61 +1439,10 @@
       },
     });
 
-    const bank = getBank();
-    const toss = paymentMethod === 'TOSS';
     state.receivedOrder = order;
-    const received = $('[data-order-step="received"]');
-    const receivedTitle = received?.querySelector('h2');
-    if (receivedTitle) {
-      receivedTitle.textContent = toss
-        ? '토스페이먼츠 주문으로 받아 두었습니다.'
-        : '주문을 입금 대기로 받아 두었습니다.';
-    }
-    $('[data-received-order-number]').textContent = order.orderNumber;
-    const amountLabel = received?.querySelector('.order-review-total dt');
-    if (amountLabel) amountLabel.textContent = toss ? '결제 금액' : '입금할 금액';
-    $('[data-received-amount]').textContent = formatWon(summary.paidAmount);
-    const bankRow = $('[data-received-bank]')?.closest('div');
-    const accountRow = $('[data-received-account]')?.closest('div');
-    const holderRow = $('[data-received-holder]')?.closest('div');
-    if (bankRow) bankRow.hidden = false;
-    if (toss) {
-      bankRow?.querySelector('dt') && (bankRow.querySelector('dt').textContent = '결제수단');
-      $('[data-received-bank]').textContent = '토스페이먼츠';
-      if (accountRow) accountRow.hidden = true;
-      if (holderRow) holderRow.hidden = true;
-    } else {
-      bankRow?.querySelector('dt') && (bankRow.querySelector('dt').textContent = '은행명');
-      $('[data-received-bank]').textContent = bank.bankName;
-      $('[data-received-account]').textContent = bank.accountNumber;
-      $('[data-received-holder]').textContent = bank.accountHolder;
-      if (accountRow) accountRow.hidden = false;
-      if (holderRow) holderRow.hidden = false;
-    }
-    const copyButton = $('[data-order-copy-account]');
-    if (copyButton) copyButton.textContent = toss ? '확인했습니다' : '계좌번호 복사';
-    const farewell = $('[data-order-farewell-message]');
-    if (farewell) {
-      farewell.replaceChildren();
-      const lines = [
-        '주문하신 내용',
-        '문자로 전송드렸습니다!',
-        '',
-        toss ? '결제가 확인되면' : '입금이 확인되면',
-        '상품을 보내드릴게요',
-        '',
-      ];
-      lines.forEach((line) => {
-        farewell.append(line, document.createElement('br'));
-      });
-      const thanks = document.createElement('span');
-      thanks.textContent = '감사합니다!';
-      farewell.append(thanks);
-    }
-    $('[data-order-copy-message]').textContent = '';
     global.YEOSU_PURCHASE?.clear?.();
     if (state.clearCartOnSuccess) global.YEOSU_CART?.clear?.();
-    goTo('received');
+    showFarewellMessage();
     state.submitting = false;
     if (submitButton) {
       submitButton.disabled = false;

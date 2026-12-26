@@ -1132,27 +1132,20 @@
 }
 
 [data-order-step="farewell"] {
-  min-height: 180px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12px 4px 8px;
+  padding: 4px 0 2px;
 }
 
 [data-order-step="farewell"][hidden] {
   display: none;
 }
 
-.order-farewell-message {
-  margin: 0;
-  color: #111;
-  font-size: clamp(20px, 5.6vw, 24px);
-  font-weight: 800;
-  line-height: 1.55;
-  letter-spacing: -0.05em;
+.order-farewell {
+  width: 100%;
   text-align: center;
-  word-break: keep-all;
   opacity: 0;
   transform: translateY(10px);
   transition:
@@ -1160,17 +1153,52 @@
     transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.order-farewell.is-visible,
 .order-farewell-message.is-visible {
   opacity: 1;
   transform: none;
 }
 
+.order-farewell-title {
+  margin: 0;
+  color: #111;
+  font-family: "Noto Serif KR", Batang, "Apple Myungjo", serif;
+  font-size: clamp(22px, 6.2vw, 28px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+  word-break: keep-all;
+}
+
+.order-farewell-gif {
+  display: block;
+  width: min(148px, 42vw);
+  height: auto;
+  margin: 16px auto 0;
+}
+
+.order-farewell-message {
+  width: min(100%, 320px);
+  margin: 16px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+  color: #444;
+  font-family: "Noto Serif KR", Batang, "Apple Myungjo", serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  text-align: center;
+  word-break: keep-all;
+}
+
 .order-farewell-message span {
-  display: inline-block;
-  margin-top: 14px;
-  font-size: clamp(26px, 7vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  display: block;
+}
+
+.order-farewell-message .order-farewell-emphasis {
+  color: #111;
+  font-weight: 700;
 }
 
 .order-farewell-save {
