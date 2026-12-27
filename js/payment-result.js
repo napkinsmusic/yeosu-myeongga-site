@@ -95,6 +95,7 @@
     if (successSection) successSection.hidden = false;
     fitThanksHeading();
     window.requestAnimationFrame(fitThanksHeading);
+    window.setTimeout(goHome, 6000);
   }
 
   function readableError(error) {

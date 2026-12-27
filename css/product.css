@@ -1932,8 +1932,16 @@ body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) {
 }
 
 body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) [data-order-step="review"] h2 {
-  margin: 0 0 10px;
+  margin: 0 0 16px;
   font-size: 26px;
+}
+
+body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-review > div {
+  padding: 12px 0;
+}
+
+body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-review dd {
+  line-height: 1.45;
 }
 
 body.pc-site .order-review {
@@ -1969,14 +1977,37 @@ body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .o
 body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .purchase-button,
 body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-step-next {
   min-height: 56px;
-  margin-top: 12px;
+  margin-top: 18px;
   font-size: 24px;
 }
 
 body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-step-back {
   min-height: 40px;
-  margin-top: 4px;
+  margin-top: 8px;
   font-size: 18px;
+}
+
+@media (max-height: 719px) {
+  body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) [data-order-step="review"] h2 {
+    margin-bottom: 10px;
+  }
+
+  body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-review > div {
+    padding: 7px 0;
+  }
+
+  body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-review dd {
+    line-height: 1.3;
+  }
+
+  body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .purchase-button,
+  body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-step-next {
+    margin-top: 12px;
+  }
+
+  body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-step-back {
+    margin-top: 4px;
+  }
 }
 
 body.pc-site .order-copy-message {

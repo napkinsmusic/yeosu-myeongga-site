@@ -927,6 +927,20 @@
     }
   }
 
+  function homeAfterCompleteUrl() {
+    return './index.html';
+  }
+
+  function goHomeAfterComplete() {
+    clearFarewellTimer();
+    global.location.replace(homeAfterCompleteUrl());
+  }
+
+  function scheduleHomeAfterComplete() {
+    clearFarewellTimer();
+    state.farewellTimer = global.setTimeout(goHomeAfterComplete, 6000);
+  }
+
   function farewellThanksText(name) {
     return name ? `감사합니다, ${name} 고객님.` : '감사합니다.';
   }
@@ -960,6 +974,7 @@
         message?.classList.add('is-visible');
       });
     });
+    scheduleHomeAfterComplete();
   }
 
   async function copyAccountNumber() {
@@ -1494,7 +1509,7 @@
     $('[data-order-address-edit]', root)?.addEventListener('click', goBack);
     $('[data-order-submit]', root)?.addEventListener('click', openPaymentNotice);
     $('[data-order-copy-account]', root)?.addEventListener('click', copyAccountNumber);
-    $('[data-order-farewell-confirm]', root)?.addEventListener('click', closeFlow);
+    $('[data-order-farewell-confirm]', root)?.addEventListener('click', goHomeAfterComplete);
 
     const paymentModal = $('[data-payment-modal]');
     document.querySelectorAll('[data-payment-close]').forEach((button) => {

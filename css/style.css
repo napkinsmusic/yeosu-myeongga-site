@@ -820,3 +820,62 @@ body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
     transition-duration: 3s !important;
   }
 }
+
+body.pc-site {
+  --pc-frame: 100vw;
+  --logo-w: min(calc(var(--pc-frame) * 0.736), calc(var(--pc-frame) * 0.144 + 11.2svh));
+}
+
+body.pc-site .hero-copy {
+  width: min(94%, 100%);
+}
+
+body.pc-site .hero-copy h1 {
+  font-size: min(36px, calc(var(--pc-frame) * 0.045));
+}
+
+body.pc-site .certificate-gallery {
+  gap: clamp(28px, calc(var(--pc-frame) * 0.03), 56px);
+  width: min(calc(100% - clamp(28px, calc(var(--pc-frame) * 0.04), 80px)), var(--max));
+  padding: clamp(48px, calc(var(--pc-frame) * 0.06), 128px) 0;
+}
+
+body.pc-site .certificate-row {
+  gap: clamp(12px, calc(var(--pc-frame) * 0.016), 32px);
+}
+
+@media (min-aspect-ratio: 16 / 10) {
+  html:has(body.pc-site) {
+    background: #fff;
+    overflow-x: clip;
+  }
+
+  body.pc-site {
+    --pc-frame: min(100vw, calc(100dvh * 16 / 10));
+    width: var(--pc-frame);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  body.pc-site .site-header {
+    left: calc((100vw - var(--pc-frame)) / 2);
+    right: calc((100vw - var(--pc-frame)) / 2);
+    width: auto;
+  }
+
+  body.pc-site .cart-fab {
+    right: calc((100vw - var(--pc-frame)) / 2 + 18px);
+  }
+
+  body.pc-site .site-messages {
+    right: calc((100vw - var(--pc-frame)) / 2 + 18px);
+    width: min(380px, calc(var(--pc-frame) - 36px));
+  }
+
+  body.pc-site .hero {
+    width: 100vw;
+    max-width: none;
+    margin-left: calc((100% - 100vw) / 2);
+    margin-right: calc((100% - 100vw) / 2);
+  }
+}

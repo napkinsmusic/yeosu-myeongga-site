@@ -319,6 +319,38 @@ if (thanksBanner) {
   observer.observe(thanksBanner);
 }
 
+function initPcCartFabClearOfHero() {
+  if (!document.body.classList.contains('pc-site')) return;
+  const hero = document.querySelector('.hero');
+  const fab = document.querySelector('.cart-fab');
+  if (!hero || !fab) return;
+
+  let running = false;
+
+  const sync = () => {
+    running = false;
+    const heroRect = hero.getBoundingClientRect();
+    const fabRect = fab.getBoundingClientRect();
+    const clear = heroRect.bottom <= fabRect.top + 0.5;
+    fab.classList.toggle('is-clear-of-hero', clear);
+    fab.toggleAttribute('aria-hidden', !clear);
+    if (clear) fab.removeAttribute('tabindex');
+    else fab.setAttribute('tabindex', '-1');
+  };
+
+  const start = () => {
+    if (running) return;
+    running = true;
+    requestAnimationFrame(sync);
+  };
+
+  sync();
+  window.addEventListener('scroll', start, { passive: true });
+  window.addEventListener('resize', start);
+}
+
+initPcCartFabClearOfHero();
+
 window.addEventListener('offline', () => {
   showSiteMessage('네트워크 연결이 끊어졌습니다. 연결 상태를 확인해 주세요.', 'error');
 });
