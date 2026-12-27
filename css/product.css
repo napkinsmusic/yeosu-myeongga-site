@@ -1923,26 +1923,60 @@ body.pc-site .order-choice {
   font-size: 24px;
 }
 
+body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 16px);
+  padding: 40px 30px 12px;
+  overflow: auto;
+}
+
+body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) [data-order-step="review"] h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+}
+
 body.pc-site .order-review {
-  margin: 0 0 12px;
+  margin: 0;
 }
 
 body.pc-site .order-review > div {
-  gap: 6px;
-  padding: 18px 0;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 16px;
+  padding: 4px 0;
 }
 
 body.pc-site .order-review dt {
-  font-size: 19.5px;
+  font-size: 18px;
 }
 
 body.pc-site .order-review dd {
-  font-size: 24px;
+  font-size: 22px;
+  line-height: 1.3;
 }
 
 body.pc-site .order-review-total dt,
 body.pc-site .order-review-total dd {
-  font-size: 25.5px;
+  font-size: 24px;
+}
+
+body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-step-error {
+  min-height: 0;
+  margin: 6px 0 0;
+}
+
+body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .purchase-button,
+body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-step-next {
+  min-height: 56px;
+  margin-top: 12px;
+  font-size: 24px;
+}
+
+body.pc-site .order-step-dialog:has([data-order-step="review"]:not([hidden])) .order-step-back {
+  min-height: 40px;
+  margin-top: 4px;
+  font-size: 18px;
 }
 
 body.pc-site .order-copy-message {
