@@ -202,6 +202,14 @@ body.pc-site .hero-copy h1 {
   white-space: nowrap;
 }
 
+body.pc-site .thanks-copy,
+body.pc-site .thanks-banner.is-motion-ready .thanks-copy,
+body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
+  top: 68%;
+  font-size: min(56px, calc(100cqw / 20.4));
+  white-space: nowrap;
+}
+
 .eyebrow {
   margin: 0;
   font-size: 12px;
