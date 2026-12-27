@@ -198,6 +198,8 @@
     dialog?.setAttribute('aria-labelledby', step === 'pay' ? 'order-pay-title' : 'order-step-title');
     if (dialog) dialog.scrollTop = 0;
     if (back) back.hidden = hideBack;
+    const close = $('[data-order-step-close]', modal());
+    if (close) close.hidden = step === 'farewell';
     setError('');
     updateAddressSearchGuide();
   }
@@ -1492,6 +1494,7 @@
     $('[data-order-address-edit]', root)?.addEventListener('click', goBack);
     $('[data-order-submit]', root)?.addEventListener('click', openPaymentNotice);
     $('[data-order-copy-account]', root)?.addEventListener('click', copyAccountNumber);
+    $('[data-order-farewell-confirm]', root)?.addEventListener('click', closeFlow);
 
     const paymentModal = $('[data-payment-modal]');
     document.querySelectorAll('[data-payment-close]').forEach((button) => {

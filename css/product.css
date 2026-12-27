@@ -2207,3 +2207,65 @@ body.pc-site .receipt-save-panel .purchase-button {
   font-weight: 700;
 }
 
+.order-step-modal:has([data-order-step="farewell"]:not([hidden])) {
+  place-items: center;
+  align-items: center;
+}
+
+.order-step-dialog:has([data-order-step="farewell"]:not([hidden])),
+body.pc-site .order-step-dialog:has([data-order-step="farewell"]:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  width: min(calc((100dvh - 32px) * 3 / 4), calc(100vw - 32px), 480px);
+  height: min(calc(100dvh - 32px), calc(min(calc((100dvh - 32px) * 3 / 4), calc(100vw - 32px), 480px) * 4 / 3));
+  max-height: calc(100dvh - 32px);
+  padding: 32px 24px 20px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+}
+
+.order-step-dialog:has([data-order-step="farewell"]:not([hidden])) .sms-modal-close,
+body.pc-site .order-step-dialog:has([data-order-step="farewell"]:not([hidden])) .sms-modal-close {
+  display: none;
+}
+
+.order-step-dialog:has([data-order-step="farewell"]:not([hidden])) [data-order-step="farewell"] {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+}
+
+.order-step-dialog:has([data-order-step="farewell"]:not([hidden])) .order-farewell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.order-farewell-confirm {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 18px;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+body.pc-site .order-farewell-confirm {
+  min-height: 64px;
+  margin-top: 22px;
+  border-radius: 16px;
+  font-size: 24px;
+}
+
+@media (max-width: 760px) {
+  .order-step-dialog:has([data-order-step="farewell"]:not([hidden])) {
+    width: min(calc((100dvh - 24px) * 3 / 4), calc(100vw - 24px));
+    height: min(calc(100dvh - 24px), calc(min(calc((100dvh - 24px) * 3 / 4), calc(100vw - 24px)) * 4 / 3));
+    padding: 24px 18px 16px;
+  }
+}
+
