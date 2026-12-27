@@ -80,10 +80,14 @@
       );
       const snapshot = await getDocs(productsQuery);
       source = 'firestore';
-      global.YEOSU_RUNTIME_PRODUCTS = snapshot.docs
+      const remoteProducts = snapshot.docs
         .map(normalizeProduct)
         .filter((product) => !product.isDeleted)
         .sort((a, b) => a.displayOrder - b.displayOrder);
+      const localSet = getLocalProducts().find((product) => product.id === 'seollal-hyodo-hansang');
+      global.YEOSU_RUNTIME_PRODUCTS = localSet && !remoteProducts.some((product) => product.id === localSet.id)
+        ? [...remoteProducts, localSet]
+        : remoteProducts;
       return global.YEOSU_RUNTIME_PRODUCTS;
     } catch (error) {
       console.error('상품 데이터를 불러오지 못했습니다.', error);

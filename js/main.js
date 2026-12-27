@@ -90,7 +90,7 @@ async function renderProducts() {
     : window.YEOSU_PRODUCT_SERVICE
       ? await window.YEOSU_PRODUCT_SERVICE.listProducts()
       : store?.products ?? [];
-  const visibleProducts = products.filter((product) => product.isVisible && !product.isDeleted);
+  const visibleProducts = products.filter((product) => product.isVisible && !product.isDeleted && product.id !== 'seollal-hyodo-hansang');
   const featuredProducts = visibleProducts
     .filter((product) => product.isFeatured)
     .sort((a, b) => (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999));
@@ -350,6 +350,41 @@ function initPcCartFabClearOfHero() {
 }
 
 initPcCartFabClearOfHero();
+
+function initSetWindow() {
+  const openButton = document.querySelector('[data-set-open]');
+  const panel = document.querySelector('[data-set-window]');
+  if (!openButton || !panel) return;
+
+  const closeButton = panel.querySelector('[data-set-close]');
+
+  const open = () => {
+    panel.hidden = false;
+    document.body.classList.add('no-scroll');
+    closeButton?.focus();
+  };
+
+  const close = () => {
+    panel.hidden = true;
+    document.body.classList.remove('no-scroll');
+    openButton.focus();
+  };
+
+  openButton.addEventListener('click', open);
+  panel.querySelectorAll('[data-set-close]').forEach((button) => {
+    button.addEventListener('click', close);
+  });
+  panel.addEventListener('click', (event) => {
+    if (event.target === panel) close();
+  });
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || panel.hidden) return;
+    if (document.querySelector('[data-order-step-modal]')?.classList.contains('is-open')) return;
+    close();
+  });
+}
+
+initSetWindow();
 
 window.addEventListener('offline', () => {
   showSiteMessage('네트워크 연결이 끊어졌습니다. 연결 상태를 확인해 주세요.', 'error');

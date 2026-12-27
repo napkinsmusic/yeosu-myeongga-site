@@ -7,8 +7,12 @@
   <title>여수명가</title>
   <link rel="stylesheet" href="../css/style.css?v=12" />
   <link rel="preload" as="video" href="../assets/video/hero.mp4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="../css/product.css?v=67" />
   <link rel="stylesheet" href="../css/cart.css?v=4" />
-  <link rel="stylesheet" href="./css/mobile.css?v=46" />
+  <link rel="stylesheet" href="./css/mobile.css?v=53" />
   <script>window.YEOSU_ASSET_ROOT = "../";</script>
 </head>
 <body>
@@ -59,6 +63,12 @@
           모든 음식을 만듭니다
         </h1>
       </div>
+    </section>
+
+    <section class="set-banner" aria-label="설날 효도 한상 세트">
+      <button class="set-banner-open" type="button" data-set-open>
+        <img class="set-banner-poster" src="../assets/images/seollal-set-mobile.jpg" alt="2027 설날 효도 한상 세트. 부모님의 냉장고에 효도를 채우세요. 세트 보기" />
+      </button>
     </section>
 
     <!-- SIGNATURE PRODUCTS -->
@@ -120,6 +130,93 @@
     </section>
   </main>
 
+  <div class="set-window" data-set-window hidden>
+    <div class="set-window-card" role="dialog" aria-modal="true" aria-labelledby="set-window-title">
+      <button class="set-window-close" type="button" data-set-close aria-label="닫기">×</button>
+      <h2 id="set-window-title">설날 효도 한상 세트</h2>
+      <p class="set-window-lead">총 6종</p>
+      <table class="set-window-table">
+        <thead>
+          <tr>
+            <th scope="col">구성품</th>
+            <th scope="col">용량·수량</th>
+            <th scope="col">가격</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><img src="../assets/images/products/꽃게 간장게장.png" alt="" />꽃게 간장게장</td>
+            <td>2.5kg</td>
+            <td class="set-price"><s>85,000원</s><strong>76,500원</strong></td>
+          </tr>
+          <tr>
+            <td><img src="../assets/images/products/새우대하장.png" alt="" />새우대하장</td>
+            <td>500g (9마리)</td>
+            <td class="set-price"><s>25,000원</s><strong>22,500원</strong></td>
+          </tr>
+          <tr>
+            <td><img src="../assets/images/products/조기.png" alt="" />조기</td>
+            <td>2마리</td>
+            <td class="set-price"><s>24,000원</s><strong>21,600원</strong></td>
+          </tr>
+          <tr>
+            <td><img src="../assets/images/products/돌산 갓김치.png" alt="" />돌산 갓김치</td>
+            <td>1kg</td>
+            <td class="set-price"><s>10,000원</s><strong>9,000원</strong></td>
+          </tr>
+          <tr>
+            <td><img src="../assets/images/products/고추장 굴비.png" alt="" />고추장 굴비</td>
+            <td>100g</td>
+            <td class="set-price"><s>6,000원</s><strong>5,400원</strong></td>
+          </tr>
+          <tr>
+            <td><img src="../assets/images/products/백명란.png" alt="" />백명란</td>
+            <td>200g</td>
+            <td class="set-price"><s>10,000원</s><strong>9,000원</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="set-window-note"><s>160,000원</s> <strong>144,000원</strong></p>
+      <div class="product-purchase set-purchase" data-set-purchase>
+        <div class="quantity-field">
+          <span>수량</span>
+          <div class="quantity-control">
+            <button type="button" aria-label="수량 줄이기" data-quantity-minus>−</button>
+            <input type="number" value="1" min="1" inputmode="numeric" aria-label="상품 수량" data-quantity />
+            <button type="button" aria-label="수량 늘리기" data-quantity-plus>+</button>
+          </div>
+        </div>
+
+        <div class="product-total">
+          <div class="product-shipping-status" data-product-shipping-status hidden>
+            <span>배송비</span>
+            <strong data-product-shipping-fee></strong>
+          </div>
+          <div class="product-total-amount">
+            <span>총 상품금액</span>
+            <strong data-product-total></strong>
+          </div>
+        </div>
+
+        <dl class="product-meta">
+          <div>
+            <dt>출고안내</dt>
+            <dd>평일 오후1시 이전 결제 시 당일 출고</dd>
+          </div>
+        </dl>
+
+        <p class="product-stock-message" data-stock-message hidden></p>
+
+        <div class="purchase-actions">
+          <button class="purchase-button secondary" type="button" data-add-cart>장바구니 담기</button>
+          <button class="purchase-button primary purchase-main" type="button" data-buy-now>주문하기</button>
+          <button class="purchase-button kakao" type="button" data-kakao-inquiry>카카오톡으로 문의하기</button>
+        </div>
+        <p class="action-message" role="status" aria-live="polite" data-action-message></p>
+      </div>
+    </div>
+  </div>
+
   <a class="cart-fab" href="./cart.html" data-cart-fab aria-label="장바구니">
     <span class="cart-fab-icon">
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -130,6 +227,187 @@
     </span>
     <span class="cart-fab-label">장바구니</span>
   </a>
+
+  <div class="order-step-modal" aria-hidden="true" data-order-step-modal>
+    <div class="order-step-dialog" role="dialog" aria-modal="true" aria-labelledby="order-step-title">
+      <button class="sms-modal-close" type="button" aria-label="닫기" data-order-step-close>×</button>
+
+      <section data-order-step="pay">
+        <div class="order-pay-product">
+          <img alt="" data-order-pay-thumb />
+          <div>
+            <strong data-order-pay-name></strong>
+            <p data-order-pay-note>상품 선택 후 주문</p>
+          </div>
+        </div>
+        <h2 id="order-pay-title">어떤 방법이 편하세요?</h2>
+        <div class="order-pay-methods">
+          <button class="order-pay-method" type="button" data-order-pay="bank">
+            <span class="order-pay-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 18h17M12 3.8 21 10H3l9-6.2z" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span>
+              <strong>계좌이체로 주문</strong>
+              <small>주문 확인 후 안내받은 계좌로 입금</small>
+            </span>
+          </button>
+          <button class="order-pay-method" type="button" data-order-pay="card">
+            <span class="order-pay-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="6" width="18" height="12" rx="2.2" />
+                <path d="M3 10h18" />
+              </svg>
+            </span>
+            <span>
+              <strong>토스페이먼츠로 결제</strong>
+              <small>카드로 바로 결제</small>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <section data-order-step="name" hidden>
+        <form data-order-name-form>
+          <h2 id="order-step-title">고객님, 성함을 알려주세요.</h2>
+          <label class="order-step-field">
+            <input name="customerName" type="text" autocomplete="name" maxlength="50" data-order-name-input />
+          </label>
+          <p class="order-step-error" role="alert" data-order-step-error></p>
+          <button class="purchase-button primary order-step-next" type="submit">확인</button>
+        </form>
+      </section>
+
+      <section data-order-step="thanks" hidden>
+        <div class="order-thanks-stage">
+          <img class="order-thanks-gif" data-order-thanks-gif src="../assets/images/인사.gif" alt="" />
+          <img class="order-gif-logo" src="../assets/images/logo.png" alt="여수명가" />
+          <p class="order-thanks-message" data-order-thanks-message></p>
+        </div>
+      </section>
+
+      <section data-order-step="phone" hidden>
+        <form data-order-phone-form>
+          <h2>연락받으실 전화번호를 입력해 주세요.</h2>
+          <label class="order-step-field">
+            <input name="customerPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="13" data-order-phone-input />
+          </label>
+          <p class="order-step-error" role="alert" data-order-step-error></p>
+          <button class="purchase-button primary order-step-next" type="submit">확인</button>
+        </form>
+      </section>
+
+      <section data-order-step="address" hidden>
+        <form data-order-address-form>
+          <h2>어디로 보내드릴까요?</h2>
+          <button class="purchase-button secondary order-step-next" type="button" data-order-address-search>주소 찾기</button>
+          <p class="order-step-error" role="alert" data-order-step-error></p>
+          <div class="order-address-preview" data-order-address-preview hidden>
+            <p data-order-address-text></p>
+          </div>
+          <div data-order-address-more hidden>
+            <label class="order-step-field">
+              <span>상세주소</span>
+              <input name="address2" type="text" autocomplete="address-line2" maxlength="200" placeholder="101동 1004호" data-order-address2-input />
+            </label>
+            <button class="purchase-button primary order-step-next" type="submit">확인</button>
+          </div>
+        </form>
+      </section>
+
+      <section data-order-step="address-confirm" hidden>
+        <h2>이 주소가 맞으신가요?</h2>
+        <p class="order-address-confirm" data-order-address-confirm-text></p>
+        <button class="purchase-button primary order-step-next" type="button" data-order-address-yes>네, 맞아요</button>
+        <button class="purchase-button secondary order-step-next" type="button" data-order-address-edit>주소 수정하기</button>
+      </section>
+
+      <section data-order-step="request" hidden>
+        <h2>배송 기사님께 부탁하실 말씀이 있나요?</h2>
+        <div class="order-choice-list">
+          <button class="order-choice" type="button" data-request-option="door">문 앞에 놓아주세요</button>
+          <button class="order-choice" type="button" data-request-option="call">배송 전에 연락해 주세요</button>
+          <button class="order-choice" type="button" data-request-option="guard">경비실에 맡겨 주세요</button>
+          <button class="order-choice" type="button" data-request-option="none">요청사항 없어요</button>
+          <button class="order-choice" type="button" data-request-option="direct">직접 입력할게요</button>
+        </div>
+        <form data-order-request-direct-form>
+          <label class="order-step-field" data-order-request-direct-field hidden>
+            <span>요청사항 직접 입력</span>
+            <input name="shippingRequestDirect" type="text" maxlength="100" data-order-request-direct />
+          </label>
+          <p class="order-step-error" role="alert" data-order-step-error></p>
+          <button class="purchase-button primary order-step-next" type="submit" data-order-request-direct-submit hidden>확인</button>
+        </form>
+      </section>
+
+      <section data-order-step="review" hidden>
+        <h2>이대로 주문해 드릴까요?</h2>
+        <dl class="order-review">
+          <div><dt>상품</dt><dd data-review-product></dd></div>
+          <div><dt>수량</dt><dd data-review-quantity></dd></div>
+          <div><dt>이름</dt><dd data-review-name></dd></div>
+          <div><dt>연락처</dt><dd data-review-phone></dd></div>
+          <div><dt>배송지</dt><dd data-review-address></dd></div>
+          <div><dt>요청사항</dt><dd data-review-request></dd></div>
+          <div><dt>배송비</dt><dd data-review-shipping></dd></div>
+          <div class="order-review-total"><dt>총액</dt><dd data-review-total></dd></div>
+        </dl>
+        <p class="order-step-error" role="alert" data-order-step-error></p>
+        <button class="purchase-button primary order-step-next" type="button" data-order-submit>네, 주문할게요</button>
+      </section>
+
+      <section data-order-step="received" hidden>
+        <h2>주문을 입금 대기로 받아 두었습니다.</h2>
+        <dl class="order-review">
+          <div><dt>주문번호</dt><dd data-received-order-number></dd></div>
+          <div class="order-review-total"><dt>입금할 금액</dt><dd data-received-amount></dd></div>
+          <div><dt>은행명</dt><dd data-received-bank></dd></div>
+          <div><dt>법인 계좌번호</dt><dd data-received-account></dd></div>
+          <div><dt>예금주</dt><dd data-received-holder></dd></div>
+        </dl>
+        <button class="purchase-button primary order-step-next" type="button" data-order-copy-account>계좌번호 복사</button>
+        <p class="order-copy-message" data-order-copy-message></p>
+      </section>
+
+      <section data-order-step="farewell" hidden>
+        <div class="order-farewell">
+          <h2 class="order-farewell-title" data-order-farewell-thanks>감사합니다.</h2>
+          <div class="order-farewell-stage">
+            <img class="order-farewell-gif" data-order-farewell-gif src="../assets/images/인사.gif" alt="" />
+            <img class="order-gif-logo" src="../assets/images/logo.png" alt="여수명가" />
+          </div>
+          <p class="order-farewell-message" data-order-farewell-message>
+            <span>주문하신 내용</span>
+            <span>문자로 전송드렸습니다!</span>
+            <span class="order-farewell-emphasis">입금이 확인되면</span>
+            <span class="order-farewell-emphasis">상품을 보내드릴게요</span>
+          </p>
+        </div>
+        <button class="purchase-button primary order-farewell-confirm" type="button" data-order-farewell-confirm>확인</button>
+      </section>
+
+      <button class="order-step-back" type="button" data-order-prev hidden>이전 단계</button>
+    </div>
+  </div>
+
+  <div class="payment-soon-modal" aria-hidden="true" data-payment-modal>
+    <div class="payment-soon-dialog" role="dialog" aria-modal="true" aria-labelledby="payment-soon-title">
+      <button class="sms-modal-close" type="button" aria-label="결제 안내 닫기" data-payment-close>×</button>
+      <div class="payment-soon-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="3" y="6" width="18" height="12" rx="2.2" />
+          <path d="M3 10h18" />
+        </svg>
+      </div>
+      <h2 id="payment-soon-title">카드 결제 서비스 준비 중입니다.</h2>
+      <p>보다 편리한 결제를 위해 카드 결제 서비스를 준비하고 있습니다.</p>
+      <p>현재는 계좌이체로 주문하실 수 있습니다.</p>
+      <button class="purchase-button primary order-step-next" type="button" data-payment-bank>계좌이체로 주문하기</button>
+      <button class="payment-soon-dismiss" type="button" data-payment-close>닫기</button>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div>
@@ -150,10 +428,18 @@
   <!-- Placeholder anchors for future pages / modules -->
   <div id="company-detail" hidden></div>
 
-  <script src="../js/products.js?v=20261225a"></script>
+  <script src="../js/products.js?v=20261227a"></script>
+  <script src="../js/store-config.js?v=7"></script>
   <script src="../js/firebase/firebase-config.js"></script>
-  <script src="../js/services/product-service.js"></script>
+  <script src="../js/services/product-service.js?v=2"></script>
   <script src="../js/cart-service.js"></script>
-  <script src="../js/main.js?v=6"></script>
+  <script src="../js/purchase-service.js?v=3"></script>
+  <script src="../js/payment-public.js?v=2"></script>
+  <script src="../js/services/order-service.js?v=37"></script>
+  <script src="../js/services/payment-service.js?v=2"></script>
+  <script src="../js/main.js?v=10"></script>
+  <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" data-postcode-script></script>
+  <script src="../js/order-flow.js?v=59"></script>
+  <script src="../js/set-purchase.js?v=3"></script>
 </body>
 </html>
