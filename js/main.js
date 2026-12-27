@@ -351,6 +351,17 @@ function initPcCartFabClearOfHero() {
 
 initPcCartFabClearOfHero();
 
+function initSetTiles() {
+  document.querySelectorAll('.set-tile img').forEach((image) => {
+    const tile = image.closest('.set-tile');
+    const markEmpty = () => tile?.classList.add('is-empty');
+    image.addEventListener('error', markEmpty);
+    if (image.complete && image.naturalWidth === 0) markEmpty();
+  });
+}
+
+initSetTiles();
+
 function initSetWindow() {
   const openButton = document.querySelector('[data-set-open]');
   const panel = document.querySelector('[data-set-window]');

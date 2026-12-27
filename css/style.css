@@ -822,23 +822,60 @@ body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
 }
 
 .set-banner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
   width: 100%;
   margin: 0;
 }
 
-.set-banner-open {
+body.pc-site .set-banner {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: calc(100% - clamp(28px, 4cqw, 80px));
+  margin: clamp(20px, 2.4cqw, 36px) auto 0;
+}
+
+.set-tile {
+  position: relative;
   display: block;
   width: 100%;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
-  background: #fff;
+  overflow: hidden;
+  background: #f3f3f3;
+  color: #111;
+}
+
+button.set-tile {
   cursor: pointer;
 }
 
-.set-banner-poster {
+.set-tile img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+}
+
+.set-tile-fallback {
+  display: none;
+}
+
+.set-tile.is-empty img {
+  display: none;
+}
+
+.set-tile.is-empty .set-tile-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
 }
 
 .set-banner-art {
