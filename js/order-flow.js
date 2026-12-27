@@ -282,7 +282,8 @@
     message.classList.add('is-visible');
 
     const reduceMotion = global.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduceMotion) {
+    const pcSite = document.body.classList.contains('pc-site');
+    if (reduceMotion && !pcSite) {
       message.textContent = fullText;
       return 0;
     }
@@ -794,7 +795,11 @@
     const embed = $('[data-postcode-embed]', layer);
     embed.replaceChildren();
     embed.style.width = '100%';
-    embed.style.height = `${Math.max(window.innerHeight - 52, 400)}px`;
+    if (document.body.classList.contains('pc-site')) {
+      embed.style.height = '';
+    } else {
+      embed.style.height = `${Math.max(window.innerHeight - 52, 400)}px`;
+    }
     document.body.append(layer);
     layer.hidden = false;
     setPostcodeGuideStep('search');

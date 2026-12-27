@@ -619,6 +619,11 @@
   color: #191919;
 }
 
+body.pc-site .purchase-actions .purchase-button.kakao {
+  font-size: 17.25px;
+  font-weight: 700;
+}
+
 .purchase-button.sms {
   display: flex;
   align-items: center;
@@ -878,6 +883,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.order-gif-logo {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  width: 31.2%;
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px rgba(255, 255, 255, 0.95));
 }
 
 .order-thanks-message {
@@ -1170,11 +1187,22 @@
   word-break: keep-all;
 }
 
+.order-farewell-stage {
+  position: relative;
+  width: min(148px, 42vw);
+  margin: 16px auto 0;
+}
+
 .order-farewell-gif {
   display: block;
-  width: min(148px, 42vw);
+  width: 100%;
   height: auto;
-  margin: 16px auto 0;
+  margin: 0;
+}
+
+.order-farewell-stage .order-gif-logo {
+  width: 53.3%;
+  bottom: 0;
 }
 
 .order-farewell-message {
@@ -1750,5 +1778,398 @@ body.postcode-open {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+body.pc-site .order-step-dialog {
+  width: min(100%, 630px);
+  padding: 69px 30px 33px;
+  border-radius: 24px;
+  font-size: 22.5px;
+}
+
+body.pc-site .order-step-dialog h2 {
+  margin: 0 0 24px;
+  font-size: 27px;
+}
+
+body.pc-site .order-step-dialog #order-step-title {
+  font-size: clamp(24px, 7.05vw, 27px);
+}
+
+body.pc-site .order-step-dialog .sms-modal-close {
+  top: 18px;
+  right: 24px;
+  font-size: 45px;
+}
+
+body.pc-site .order-pay-product {
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 18px;
+  margin: 0 0 33px;
+}
+
+body.pc-site .order-pay-product img {
+  width: 96px;
+  height: 96px;
+  border-radius: 21px;
+}
+
+body.pc-site .order-pay-product strong {
+  font-size: 24px;
+}
+
+body.pc-site .order-pay-product p {
+  margin: 6px 0 0;
+  font-size: 19.5px;
+}
+
+body.pc-site .order-pay-methods {
+  gap: 15px;
+}
+
+body.pc-site .order-pay-method {
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 18px;
+  min-height: 114px;
+  padding: 21px 24px;
+  border-radius: 24px;
+}
+
+body.pc-site .order-pay-method strong {
+  font-size: 24px;
+}
+
+body.pc-site .order-pay-method small {
+  margin-top: 6px;
+  font-size: 19.5px;
+}
+
+body.pc-site .order-pay-icon {
+  width: 60px;
+  height: 60px;
+}
+
+body.pc-site .order-pay-icon svg {
+  width: 39px;
+  height: 39px;
+}
+
+body.pc-site .order-thanks-message {
+  top: 12px;
+  width: calc(100% - 24px);
+  font-size: clamp(27px, 8.1vw, 36px);
+}
+
+body.pc-site .order-step-dialog.is-crossfading [data-order-step="thanks"] {
+  left: 30px;
+  right: 30px;
+  top: 69px;
+}
+
+body.pc-site .order-step-field {
+  gap: 12px;
+  padding: 18px;
+  border-width: 4.5px;
+  border-radius: 21px;
+}
+
+body.pc-site .order-step-field > span {
+  font-size: 19.5px;
+}
+
+body.pc-site .order-step-field input {
+  min-height: 78px;
+  padding: 18px 21px;
+  border-radius: 18px;
+  font-size: 27px;
+}
+
+body.pc-site .order-step-error {
+  min-height: 33px;
+  margin: 12px 0 0;
+  font-size: 19.5px;
+}
+
+body.pc-site .order-step-next {
+  min-height: 72px;
+  margin-top: 21px;
+  padding: 15px 24px;
+  border-radius: 18px;
+  font-size: 27px;
+}
+
+body.pc-site .order-step-back {
+  min-height: 72px;
+  margin-top: 15px;
+  font-size: 21px;
+}
+
+body.pc-site .order-address-preview,
+body.pc-site .order-address-confirm {
+  margin: 21px 0 0;
+  padding: 18px 21px;
+  border-radius: 18px;
+  font-size: 22.5px;
+}
+
+body.pc-site .order-choice-list {
+  gap: 12px;
+}
+
+body.pc-site .order-choice {
+  min-height: 72px;
+  padding: 18px 24px;
+  border-radius: 18px;
+  font-size: 24px;
+}
+
+body.pc-site .order-review {
+  margin: 0 0 12px;
+}
+
+body.pc-site .order-review > div {
+  gap: 6px;
+  padding: 18px 0;
+}
+
+body.pc-site .order-review dt {
+  font-size: 19.5px;
+}
+
+body.pc-site .order-review dd {
+  font-size: 24px;
+}
+
+body.pc-site .order-review-total dt,
+body.pc-site .order-review-total dd {
+  font-size: 25.5px;
+}
+
+body.pc-site .order-copy-message {
+  min-height: 33px;
+  margin: 15px 0 0;
+  font-size: 19.5px;
+}
+
+body.pc-site .order-farewell-title {
+  font-size: clamp(33px, 9.3vw, 42px);
+}
+
+body.pc-site .order-farewell-stage {
+  width: min(222px, 63vw);
+  margin: 24px auto 0;
+}
+
+body.pc-site .order-farewell-message {
+  width: min(100%, 480px);
+  margin: 24px auto 0;
+  padding-top: 21px;
+  font-size: 24px;
+}
+
+body.pc-site .order-farewell-save {
+  margin-top: 33px;
+}
+
+body.pc-site .order-step-dialog .purchase-button {
+  min-height: 84px;
+}
+
+@media (max-width: 760px) {
+  body.pc-site .order-step-modal {
+    place-items: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  body.pc-site .order-step-dialog {
+    width: min(100%, 630px);
+    max-height: calc(100vh - 40px);
+    padding: 69px 30px 33px;
+  }
+
+  body.pc-site .order-step-dialog h2 {
+    font-size: 27px;
+  }
+
+  body.pc-site .order-step-next {
+    min-height: 72px;
+    font-size: 27px;
+  }
+}
+
+body.pc-site .postcode-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(17, 17, 17, 0.45);
+}
+
+body.pc-site .postcode-overlay[hidden] {
+  display: none;
+}
+
+body.pc-site .postcode-panel {
+  width: min(630px, calc(100vw - 48px), calc(100dvh - 48px));
+  height: min(630px, calc(100vw - 48px), calc(100dvh - 48px));
+  max-width: calc(100vw - 48px);
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+
+body.pc-site .postcode-toolbar {
+  gap: 18px;
+  min-height: 78px;
+  padding: 0 24px;
+}
+
+body.pc-site .postcode-toolbar strong {
+  font-size: 24px;
+}
+
+body.pc-site .postcode-close {
+  min-height: 60px;
+  padding: 0 18px;
+  font-size: 21px;
+}
+
+body.pc-site .postcode-embed {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto !important;
+  overflow: hidden;
+}
+
+body.pc-site .postcode-embed iframe {
+  width: 66.6667% !important;
+  height: 66.6667% !important;
+  transform: scale(1.5);
+  transform-origin: 0 0;
+}
+
+body.pc-site .postcode-guide {
+  top: 171px;
+  left: 15px;
+  right: 6px;
+  gap: 12px;
+}
+
+body.pc-site .postcode-guide[data-postcode-guide-step="result"] {
+  top: 402px;
+}
+
+body.pc-site .postcode-guide-card {
+  min-height: 108px;
+  padding: 18px;
+  border-width: 3px;
+  border-radius: 21px;
+}
+
+body.pc-site .postcode-guide-card-input {
+  max-width: calc(100% - 189px);
+}
+
+body.pc-site .postcode-guide-card-search {
+  flex-basis: 177px;
+}
+
+body.pc-site .postcode-guide-num {
+  top: -16.5px;
+  left: -12px;
+  width: 39px;
+  height: 39px;
+  font-size: 22.5px;
+}
+
+body.pc-site .postcode-guide-arrow {
+  top: -42px;
+  font-size: 51px;
+}
+
+body.pc-site .postcode-guide-card-search .postcode-guide-arrow {
+  right: 22px;
+}
+
+body.pc-site .postcode-guide-card p {
+  font-size: 27px;
+}
+
+body.pc-site .payment-soon-dialog {
+  width: min(100%, 630px);
+  padding: 63px 33px 33px;
+  border-radius: 24px;
+}
+
+body.pc-site .payment-soon-dialog .sms-modal-close {
+  top: 12px;
+  right: 15px;
+  width: 60px;
+  height: 60px;
+  font-size: 45px;
+}
+
+body.pc-site .payment-soon-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 24px;
+}
+
+body.pc-site .payment-soon-dialog h2 {
+  margin: 0 0 21px;
+  font-size: 33px;
+}
+
+body.pc-site .payment-soon-dialog p {
+  font-size: 22.5px;
+}
+
+body.pc-site .payment-soon-dialog p + p {
+  margin-top: 24px;
+}
+
+body.pc-site .payment-soon-dialog.payment-notice-dialog {
+  padding-right: 24px;
+  padding-left: 24px;
+}
+
+body.pc-site .payment-soon-dialog .payment-notice-text {
+  font-size: min(22.5px, calc((100vw - 108px) / 21));
+}
+
+body.pc-site .payment-soon-dialog .purchase-button {
+  margin-top: 33px;
+  min-height: 84px;
+  font-size: 27px;
+}
+
+body.pc-site .payment-soon-dismiss {
+  margin-top: 12px;
+  padding: 15px 0 3px;
+  font-size: 22.5px;
+}
+
+body.pc-site .receipt-save-panel {
+  width: min(100%, 630px);
+  padding: 33px 27px 27px;
+  border-radius: 24px;
+}
+
+body.pc-site .receipt-save-guide {
+  margin: 0 0 21px;
+  font-size: 25.5px;
+}
+
+body.pc-site .receipt-save-panel img {
+  margin: 0 0 21px;
+  border-radius: 18px;
+}
+
+body.pc-site .receipt-save-panel .purchase-button {
+  min-height: 84px;
+  font-size: 27px;
+  font-weight: 700;
 }
 

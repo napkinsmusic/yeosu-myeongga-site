@@ -66,10 +66,13 @@ function createProductCard(product) {
     name.append(badge);
   }
 
-  const shipping = document.createElement('p');
-  shipping.className = 'product-direct-ship';
-  shipping.textContent = '여수 직배송';
-  info.append(name, shipping);
+  info.append(name);
+  if (window.YEOSU_ASSET_ROOT) {
+    const shipping = document.createElement('p');
+    shipping.className = 'product-direct-ship';
+    shipping.textContent = '여수 직배송';
+    info.append(shipping);
+  }
 
   content.append(info);
   article.append(content);
