@@ -821,6 +821,62 @@ body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
   }
 }
 
+.official-site {
+  width: calc(100% - clamp(28px, 4cqw, 80px));
+  margin: clamp(20px, 2.4cqw, 36px) auto 0;
+  text-align: center;
+}
+
+.official-site-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.brand-about {
+  width: min(760px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 56px 0 64px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.brand-about h2 {
+  margin: 0 0 16px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.brand-about p {
+  margin: 0 0 8px;
+  color: #444;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.brand-about .nowrap {
+  white-space: nowrap;
+}
+
+.brand-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+}
+
+.brand-about-link {
+  display: inline-block;
+  margin-top: 10px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  font-weight: 600;
+}
+
 .set-banner {
   display: grid;
   grid-template-columns: 1fr;

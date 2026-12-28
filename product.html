@@ -3,8 +3,33 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="여수명가 상품 상세정보" />
-  <title>상품 상세 | 여수명가</title>
+  <meta name="description" content="(주)여수명가 공식 홈페이지에서 여수명가 상품을 만나보세요." />
+  <title>상품 상세 | (주)여수명가 공식 홈페이지</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:site_name" content="(주)여수명가 공식 홈페이지" />
+  <meta property="og:title" content="상품 상세 | (주)여수명가 공식 홈페이지" />
+  <meta property="og:description" content="(주)여수명가 공식 홈페이지에서 여수명가 상품을 만나보세요." />
+  <meta property="og:image" content="https://yeosu-shop.com/assets/images/seo/og-image.jpg" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/images/seo/icon-512.png" />
+  <link rel="apple-touch-icon" href="/assets/images/seo/apple-touch-icon.png" />
+  <script>
+    (function () {
+      var id = new URLSearchParams(location.search).get("id");
+      if (!id || id === "payment-test-700") {
+        var robots = document.createElement("meta");
+        robots.name = "robots";
+        robots.content = "noindex, follow";
+        document.head.appendChild(robots);
+        return;
+      }
+      var link = document.createElement("link");
+      link.rel = "canonical";
+      link.href = "https://yeosu-shop.com/product.html?id=" + encodeURIComponent(id);
+      document.head.appendChild(link);
+    })();
+  </script>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -472,6 +497,6 @@
   <script src="./js/main.js?v=6"></script>
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" data-postcode-script></script>
   <script src="./js/order-flow.js?v=59"></script>
-  <script src="./js/product.js?v=33"></script>
+  <script src="./js/product.js?v=34"></script>
 </body>
 </html>

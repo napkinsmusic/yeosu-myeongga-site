@@ -1,0 +1,23 @@
+# (주)여수명가 공식 홈페이지
+User-agent: *
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Yeti
+User-agent: Bingbot
+User-agent: Daumoa
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Applebot
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /worker/
+Disallow: /functions/
+
+Sitemap: https://yeosu-shop.com/sitemap.xml

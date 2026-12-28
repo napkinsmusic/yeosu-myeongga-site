@@ -50,7 +50,73 @@
   }
 
   document.body.classList.toggle('has-draft-product', isDraft);
-  document.title = `${product.name} | 여수명가`;
+  const siteUrl = 'https://yeosu-shop.com';
+  const productLabel = product.nameNote ? `${product.name} ${product.nameNote}` : product.name;
+  const productUrl = `${siteUrl}/product.html?id=${encodeURIComponent(product.id)}`;
+  const pricedOptions = productOptions.filter((option) => Number.isFinite(option.price));
+  const optionSummary = pricedOptions.map((option) => `${option.label} ${formatWon(option.price)}`).join(', ');
+  const pageTitle = `${productLabel} | (주)여수명가 공식 홈페이지`;
+  const pageDescription = product.shortDescription
+    || `(주)여수명가 공식 홈페이지의 ${productLabel}. ${optionSummary || formatWon(product.salePrice ?? product.price ?? 0)}`;
+  const imageUrl = product.thumbnail
+    ? new URL(String(product.thumbnail).replace(/^(\.\.?\/)+/, ''), `${siteUrl}/`).href
+    : `${siteUrl}/assets/images/seo/og-image.jpg`;
+  const setMeta = (selector, value) => {
+    const meta = document.querySelector(selector);
+    if (meta) meta.setAttribute('content', value);
+  };
+  document.title = pageTitle;
+  setMeta('meta[name="description"]', pageDescription);
+  setMeta('meta[property="og:title"]', pageTitle);
+  setMeta('meta[property="og:description"]', pageDescription);
+  setMeta('meta[property="og:image"]', imageUrl);
+
+  if (product.id !== 'payment-test-700') {
+    const seller = { '@type': 'Organization', '@id': `${siteUrl}/#operator`, name: '(주)전남산업콘텐츠연구원' };
+    const availability = isSoldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock';
+    const offerList = pricedOptions.length
+      ? pricedOptions.map((option) => ({ name: option.label, price: option.price }))
+      : [{ name: productLabel, price: product.salePrice ?? product.price }].filter((offer) => Number.isFinite(offer.price));
+    const makerRow = (product.productInfoSheet?.rows || []).find((row) => /제조/.test(row[0]));
+    const schema = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Product',
+          '@id': `${productUrl}#product`,
+          name: productLabel,
+          description: pageDescription,
+          image: imageUrl,
+          url: productUrl,
+          sku: product.productCode || product.id,
+          brand: { '@type': 'Brand', '@id': `${siteUrl}/#brand`, name: '여수명가', alternateName: '(주)여수명가' },
+          ...(makerRow && String(makerRow[1]).includes('여수명가')
+            ? { manufacturer: { '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: '(주)여수명가' } }
+            : {}),
+          offers: offerList.map((offer) => ({
+            '@type': 'Offer',
+            name: offer.name,
+            price: offer.price,
+            priceCurrency: 'KRW',
+            availability,
+            url: productUrl,
+            seller,
+          })),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: '(주)여수명가 공식 홈페이지', item: `${siteUrl}/` },
+            { '@type': 'ListItem', position: 2, name: productLabel, item: productUrl },
+          ],
+        },
+      ],
+    };
+    const schemaScript = document.createElement('script');
+    schemaScript.type = 'application/ld+json';
+    schemaScript.textContent = JSON.stringify(schema);
+    document.head.append(schemaScript);
+  }
   content.hidden = false;
 
   const productInfoToggle = document.querySelector('[data-product-info-toggle]');
