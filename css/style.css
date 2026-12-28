@@ -260,18 +260,35 @@ body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
 }
 
 .certificate-scroller {
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
+  position: relative;
+  overflow: hidden;
   padding: 16px 0 32px;
-  scrollbar-width: none;
   cursor: grab;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.certificate-scroller::-webkit-scrollbar {
-  display: none;
+.certificate-scroller::before,
+.certificate-scroller::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 6%;
+  pointer-events: none;
+}
+
+.certificate-scroller::before {
+  left: 0;
+  background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0));
+}
+
+.certificate-scroller::after {
+  right: 0;
+  background: linear-gradient(270deg, #fff, rgba(255, 255, 255, 0));
 }
 
 .certificate-scroller:focus-visible {
@@ -303,9 +320,11 @@ body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
   max-width: none;
   height: var(--cert-height);
   object-fit: contain;
+  background: #fff;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
   user-select: none;
   -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 .thanks-banner > img:first-child {
@@ -1314,4 +1333,12 @@ body.pc-site .certificate-gallery {
     margin-left: calc((100% - 100vw) / 2);
     margin-right: calc((100% - 100vw) / 2);
   }
+}
+
+.hero-typing-pending .hero-copy h1 {
+  opacity: 0;
+}
+
+.hero-copy-rest {
+  opacity: 0;
 }

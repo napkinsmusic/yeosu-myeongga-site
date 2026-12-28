@@ -54,17 +54,36 @@
 }
 
 .certificate-scroller {
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
+  position: relative;
+  overflow: hidden;
   padding: 10px 0 18px;
-  scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  -webkit-touch-callout: none;
 }
 
-.certificate-scroller::-webkit-scrollbar {
-  display: none;
+.certificate-scroller::before,
+.certificate-scroller::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 5%;
+  pointer-events: none;
+}
+
+.certificate-scroller::before {
+  left: 0;
+  background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0));
+}
+
+.certificate-scroller::after {
+  right: 0;
+  background: linear-gradient(270deg, #fff, rgba(255, 255, 255, 0));
 }
 
 .certificate-track {
@@ -88,9 +107,11 @@
   max-width: none;
   height: var(--cert-height);
   object-fit: contain;
+  background: #fff;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   user-select: none;
   -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 .thanks-banner {
@@ -1119,4 +1140,12 @@ button.set-card {
 
 .set-window .purchase-actions {
   display: grid;
+}
+
+.hero-typing-pending .hero-copy h1 {
+  opacity: 0;
+}
+
+.hero-copy-rest {
+  opacity: 0;
 }

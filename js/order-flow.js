@@ -596,7 +596,43 @@
     return state.paymentConfig;
   }
 
+  function showOrderLoading(text = '주문을 접수하고 있습니다') {
+    let layer = $('[data-order-loading]');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'order-loading';
+      layer.setAttribute('data-order-loading', '');
+      layer.setAttribute('role', 'status');
+      layer.setAttribute('aria-live', 'polite');
+      layer.innerHTML = `
+        <div class="order-loading-card">
+          <span class="order-loading-spinner" aria-hidden="true"></span>
+          <strong data-order-loading-text></strong>
+          <p>잠시만 기다려 주세요.</p>
+        </div>
+      `;
+      document.body.appendChild(layer);
+    }
+    $('[data-order-loading-text]', layer).textContent = text;
+    layer.hidden = false;
+    const spinner = $('.order-loading-spinner', layer);
+    if (spinner?.animate && !spinner.getAnimations().length) {
+      spinner.animate(
+        [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+        { duration: 800, iterations: Infinity },
+      );
+    }
+  }
+
+  function hideOrderLoading() {
+    const layer = $('[data-order-loading]');
+    if (!layer) return;
+    layer.hidden = true;
+    $('.order-loading-spinner', layer)?.getAnimations?.().forEach((animation) => animation.cancel());
+  }
+
   function restoreSubmitButton(submitButton) {
+    hideOrderLoading();
     state.submitting = false;
     if (!submitButton) return;
     submitButton.disabled = false;
@@ -1357,6 +1393,14 @@
     }
 
     if (submitButton) submitButton.textContent = '결제창으로 이동하는 중';
+    showOrderLoading('결제창으로 이동하고 있습니다');
+    const tossWatcher = new MutationObserver(() => {
+      if (document.querySelector('iframe[src*="tosspayments"], iframe[name*="toss"]')) {
+        hideOrderLoading();
+        tossWatcher.disconnect();
+      }
+    });
+    tossWatcher.observe(document.body, { childList: true, subtree: true });
     try {
       await global.YEOSU_PAYMENT_SERVICE.startTossPayment({
         orderId: order.orderId,
@@ -1373,6 +1417,9 @@
         setError(paymentErrorMessage(error));
       }
       restoreSubmitButton(submitButton);
+    } finally {
+      tossWatcher.disconnect();
+      hideOrderLoading();
     }
   }
 
@@ -1387,10 +1434,16 @@
       submitButton.textContent = '주문을 접수하는 중';
     }
     setError('');
+    showOrderLoading();
 
     const paymentMethod = draft.paymentMethod === 'TOSS' ? 'TOSS' : 'BANK';
     if (paymentMethod === 'TOSS') {
-      await submitTossOrder(draft, summary, submitButton);
+      try {
+        await submitTossOrder(draft, summary, submitButton);
+      } catch (error) {
+        setError(paymentErrorMessage(error));
+        restoreSubmitButton(submitButton);
+      }
       return;
     }
     const orderInput = {
@@ -1439,6 +1492,7 @@
       }
     }
 
+    hideOrderLoading();
     if (!order?.orderNumber) {
       state.submitting = false;
       if (submitButton) {
@@ -1551,6 +1605,8 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !state.open) return;
+      const loading = $('[data-order-loading]');
+      if (loading && !loading.hidden) return;
       if (closePaymentNotice()) return;
       if (closeCardSoon()) return;
       if ($('[data-postcode-layer]') && !$('[data-postcode-layer]').hidden) {

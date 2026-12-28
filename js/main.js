@@ -341,6 +341,72 @@ function initHeroVideoLoad() {
 
 initHeroVideoLoad();
 
+function initHeroCopyTyping() {
+  const root = document.documentElement;
+  const heading = document.querySelector('.hero-copy h1');
+  if (!heading) {
+    root.classList.remove('hero-typing-pending');
+    return;
+  }
+
+  const originalHtml = heading.innerHTML;
+  const lines = originalHtml
+    .split(/<br\s*\/?>/i)
+    .map((line) => {
+      const holder = document.createElement('span');
+      holder.innerHTML = line;
+      return holder.textContent.replace(/\s+/g, ' ').trim();
+    })
+    .filter(Boolean);
+
+  heading.textContent = '';
+  const parts = lines.map((line, index) => {
+    if (index) heading.append(document.createElement('br'));
+    const shown = document.createElement('span');
+    const rest = document.createElement('span');
+    rest.className = 'hero-copy-rest';
+    rest.textContent = line;
+    heading.append(shown, rest);
+    return { chars: Array.from(line), shown, rest };
+  });
+  root.classList.remove('hero-typing-pending');
+
+  const hero = heading.closest('.hero');
+  let lineIndex = 0;
+  let charIndex = 0;
+
+  const step = () => {
+    const part = parts[lineIndex];
+    if (!part) return;
+    charIndex += 1;
+    part.shown.textContent = part.chars.slice(0, charIndex).join('');
+    part.rest.textContent = part.chars.slice(charIndex).join('');
+    if (charIndex >= part.chars.length) {
+      part.rest.remove();
+      lineIndex += 1;
+      charIndex = 0;
+      if (lineIndex < parts.length) window.setTimeout(step, 320);
+      else heading.innerHTML = originalHtml;
+      return;
+    }
+    window.setTimeout(step, part.chars[charIndex - 1] === ',' ? 220 : 70);
+  };
+
+  const begin = () => window.setTimeout(step, 400);
+  if (!hero || hero.classList.contains('is-playing') || !hero.querySelector('[data-hero-load]')) {
+    begin();
+    return;
+  }
+  const observer = new MutationObserver(() => {
+    if (!hero.classList.contains('is-playing')) return;
+    observer.disconnect();
+    begin();
+  });
+  observer.observe(hero, { attributes: true, attributeFilter: ['class'] });
+}
+
+initHeroCopyTyping();
+
 const thanksImage = document.querySelector('.thanks-banner img');
 if (thanksImage) {
   const hideMissingThanksImage = () => {

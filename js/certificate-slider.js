@@ -17,72 +17,51 @@
     return copy;
   }
 
-  track.prepend(cloneSet(), cloneSet());
-  track.append(cloneSet(), cloneSet());
+  track.prepend(cloneSet());
+  track.append(cloneSet());
 
   let setWidth = 0;
-  let position = 0;
-  let written = 0;
+  let offset = 0;
+  let velocity = 0;
   let hovering = false;
-  let touching = false;
-  let dragging = false;
   let focused = false;
   let visible = false;
   let resumeAt = 0;
   let lastTime = 0;
   let frame = 0;
-  let dragStartX = 0;
-  let dragStartPos = 0;
+  let pointer = null;
 
-  function write(value) {
-    position = value;
-    const whole = Math.round(value);
-    scroller.scrollLeft = whole;
-    written = scroller.scrollLeft;
-    const offset = written - value;
-    track.style.transform = offset ? `translate3d(${offset}px, 0, 0)` : '';
+  function render() {
+    if (!setWidth) return;
+    const half = setWidth / 2;
+    offset = ((((offset + half) % setWidth) + setWidth) % setWidth) - half;
+    track.style.transform = `translate3d(${-(setWidth + offset)}px, 0, 0)`;
   }
 
-  function wrap(value) {
-    if (!setWidth) return value;
-    const min = setWidth * 1.5;
-    const max = setWidth * 2.5;
-    if (value < min) return value + setWidth * Math.ceil((min - value) / setWidth);
-    if (value >= max) return value - setWidth * (Math.floor((value - max) / setWidth) + 1);
-    return value;
-  }
-
-  function syncFromScroll() {
-    if (Math.abs(scroller.scrollLeft - written) > 0.5) {
-      position = scroller.scrollLeft;
-      written = position;
-      track.style.transform = '';
-      return true;
-    }
-    return false;
+  function moveBy(delta) {
+    offset += delta;
+    render();
   }
 
   function layout() {
     const next = original.getBoundingClientRect().width;
     if (!next) return;
+    const needed = Math.ceil(scroller.clientWidth / next) + 2;
+    while (track.children.length < needed) track.append(cloneSet());
     if (setWidth) {
-      const phase = ((position % setWidth) + setWidth) % setWidth / setWidth;
+      offset = (offset / setWidth) * next;
       setWidth = next;
-      write(wrap(setWidth * (2 + phase)));
-      return;
+    } else {
+      setWidth = next;
+      const first = original.querySelector('img')?.getBoundingClientRect();
+      const center = first ? first.left - original.getBoundingClientRect().left + first.width / 2 : 0;
+      offset = center - scroller.clientWidth / 2;
     }
-    setWidth = next;
-    const first = original.querySelector('img')?.getBoundingClientRect();
-    const center = first ? first.left - original.getBoundingClientRect().left + first.width / 2 : 0;
-    write(wrap(setWidth * 2 + center - scroller.clientWidth / 2));
+    render();
   }
 
   function hold() {
     resumeAt = performance.now() + resumeDelay;
-  }
-
-  function canRun(now) {
-    return !hovering && !touching && !dragging && !focused && now >= resumeAt;
   }
 
   function tick(now) {
@@ -90,12 +69,15 @@
     if (!visible) return;
     const dt = lastTime ? Math.min(now - lastTime, 50) : 0;
     lastTime = now;
-    if (syncFromScroll()) hold();
-    if (setWidth && canRun(now)) {
-      write(wrap(position + (speed * dt) / 1000));
-    } else if (setWidth && !touching && !dragging && now >= resumeAt) {
-      const wrapped = wrap(position);
-      if (wrapped !== position) write(wrapped);
+    if (setWidth && dt) {
+      if (velocity && !pointer) {
+        moveBy(velocity * dt);
+        velocity *= Math.exp(-dt / 325);
+        if (Math.abs(velocity) < 0.01) velocity = 0;
+        hold();
+      } else if (!pointer && !hovering && !focused && now >= resumeAt) {
+        moveBy((speed * dt) / 1000);
+      }
     }
     frame = requestAnimationFrame(tick);
   }
@@ -105,16 +87,6 @@
     lastTime = 0;
     frame = requestAnimationFrame(tick);
   }
-
-  scroller.addEventListener('scroll', () => {
-    if (syncFromScroll()) {
-      hold();
-      const limit = scroller.scrollWidth - scroller.clientWidth;
-      if (!dragging && setWidth && (position < setWidth * 0.5 || position > limit - setWidth * 0.5)) {
-        write(wrap(position));
-      }
-    }
-  }, { passive: true });
 
   scroller.addEventListener('pointerenter', (event) => {
     if (event.pointerType === 'mouse') hovering = true;
@@ -126,58 +98,102 @@
     }
   });
 
+  function capture(id) {
+    try { scroller.setPointerCapture(id); } catch (error) { /* ignore */ }
+  }
+
   scroller.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    syncFromScroll();
-    dragging = true;
-    dragStartX = event.clientX;
-    dragStartPos = position;
-    try { scroller.setPointerCapture(event.pointerId); } catch (error) { /* ignore */ }
-    scroller.classList.add('is-dragging');
-    event.preventDefault();
+    if (pointer || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    const mouse = event.pointerType === 'mouse';
+    velocity = 0;
+    pointer = {
+      id: event.pointerId,
+      mouse,
+      active: mouse,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastT: event.timeStamp,
+      v: 0,
+    };
+    hold();
+    if (mouse) {
+      capture(event.pointerId);
+      scroller.classList.add('is-dragging');
+      event.preventDefault();
+    }
   });
-  const moveDrag = (event) => {
-    if (!dragging) return;
-    const target = dragStartPos - (event.clientX - dragStartX);
-    const wrapped = wrap(target);
-    dragStartPos += wrapped - target;
-    write(wrapped);
-  };
+
+  function dragTo(event) {
+    const dx = event.clientX - pointer.lastX;
+    const dt = Math.max(event.timeStamp - pointer.lastT, 1);
+    if (dx) {
+      moveBy(-dx);
+      pointer.v = pointer.v * 0.3 + (-dx / dt) * 0.7;
+      pointer.lastX = event.clientX;
+      pointer.lastT = event.timeStamp;
+    }
+  }
+
   scroller.addEventListener('pointermove', (event) => {
-    if (dragging && event.buttons === 0) {
-      endDrag();
+    if (!pointer || event.pointerId !== pointer.id) return;
+    if (pointer.mouse && event.buttons === 0) {
+      release(event, false);
       return;
     }
-    moveDrag(event);
+    if (!pointer.active) {
+      const ax = Math.abs(event.clientX - pointer.startX);
+      const ay = Math.abs(event.clientY - pointer.startY);
+      if (ax < 4 && ay < 4) return;
+      if (ay > ax) {
+        pointer = null;
+        hold();
+        return;
+      }
+      pointer.active = true;
+      capture(event.pointerId);
+    }
+    dragTo(event);
   });
-  scroller.addEventListener('dragstart', (event) => event.preventDefault());
-  const endDrag = () => {
-    if (!dragging) return;
-    dragging = false;
+
+  function release(event, fling) {
+    if (!pointer || event.pointerId !== pointer.id) return;
+    if (pointer.active && fling) {
+      if (pointer.mouse) {
+        dragTo(event);
+      } else if (event.timeStamp - pointer.lastT < 80) {
+        velocity = Math.max(-6, Math.min(6, pointer.v));
+      }
+    }
+    pointer = null;
     scroller.classList.remove('is-dragging');
     hold();
-  };
-  scroller.addEventListener('pointerup', (event) => {
-    moveDrag(event);
-    endDrag();
-  });
-  scroller.addEventListener('pointercancel', endDrag);
-  scroller.addEventListener('lostpointercapture', endDrag);
+  }
 
-  scroller.addEventListener('touchstart', () => {
-    touching = true;
-  }, { passive: true });
-  const endTouch = (event) => {
-    if (event.touches.length) return;
-    touching = false;
-    hold();
-  };
-  scroller.addEventListener('touchend', endTouch, { passive: true });
-  scroller.addEventListener('touchcancel', endTouch, { passive: true });
+  window.addEventListener('pointerup', (event) => release(event, true));
+  window.addEventListener('pointercancel', (event) => release(event, false));
+  scroller.addEventListener('lostpointercapture', (event) => {
+    if (event.target === scroller) release(event, false);
+  });
+  scroller.addEventListener('dragstart', (event) => event.preventDefault());
 
   scroller.addEventListener('wheel', (event) => {
-    if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey) hold();
-  }, { passive: true });
+    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    if (!horizontal && !event.shiftKey) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : 1;
+    velocity = 0;
+    moveBy((horizontal ? event.deltaX : event.deltaY) * unit);
+    hold();
+  }, { passive: false });
+
+  scroller.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    velocity = 0;
+    moveBy(event.key === 'ArrowRight' ? 120 : -120);
+    hold();
+  });
 
   scroller.addEventListener('focus', () => {
     focused = scroller.matches(':focus-visible');
@@ -189,22 +205,18 @@
 
   layout();
   if ('ResizeObserver' in window) {
-    new ResizeObserver(() => {
-      const next = original.getBoundingClientRect().width;
-      if (Math.abs(next - setWidth) > 0.5) layout();
-    }).observe(original);
+    const observer = new ResizeObserver(() => layout());
+    observer.observe(original);
+    observer.observe(scroller);
   } else {
     window.addEventListener('resize', layout);
   }
 
-  if ('IntersectionObserver' in window) {
-    const loader = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      track.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
-      loader.disconnect();
-    }, { rootMargin: '800px 0px' });
-    loader.observe(gallery);
+  original.querySelectorAll('img').forEach((img) => {
+    if (img.decode) img.decode().catch(() => {});
+  });
 
+  if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
       visible = entries[entries.length - 1].isIntersecting;
       if (visible) start();

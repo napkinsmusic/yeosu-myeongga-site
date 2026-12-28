@@ -2250,7 +2250,7 @@ body.pc-site .order-step-dialog:has([data-order-step="farewell"]:not([hidden])) 
   width: min(calc((100dvh - 32px) * 3 / 4), calc(100vw - 32px), 480px);
   height: min(calc(100dvh - 32px), calc(min(calc((100dvh - 32px) * 3 / 4), calc(100vw - 32px), 480px) * 4 / 3));
   max-height: calc(100dvh - 32px);
-  padding: 32px 24px 20px;
+  padding: 32px 24px 24px;
   overflow: hidden;
   aspect-ratio: 3 / 4;
 }
@@ -2276,27 +2276,59 @@ body.pc-site .order-step-dialog:has([data-order-step="farewell"]:not([hidden])) 
   min-height: 0;
 }
 
+.order-step-dialog:has([data-order-step="farewell"]:not([hidden])) .order-farewell-title,
+.order-step-dialog:has([data-order-step="farewell"]:not([hidden])) .order-farewell-message {
+  flex: none;
+}
+
+.order-step-dialog:has([data-order-step="farewell"]:not([hidden])) .order-farewell-stage {
+  flex: 0 1 auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+}
+
+.order-step-dialog:has([data-order-step="farewell"]:not([hidden])) .order-farewell-gif {
+  height: 100%;
+  object-fit: contain;
+}
+
 .order-farewell-confirm {
+  flex: none;
   width: 100%;
   min-height: 52px;
-  margin-top: 18px;
+  margin-top: 28px;
   border-radius: 14px;
   font-size: 18px;
   font-weight: 700;
 }
 
-body.pc-site .order-farewell-confirm {
+body.pc-site .order-step-dialog .order-farewell-confirm {
   min-height: 64px;
-  margin-top: 22px;
+  margin-top: 36px;
   border-radius: 16px;
   font-size: 24px;
+}
+
+body.pc-site .order-step-dialog:has([data-order-step="farewell"]:not([hidden])) .order-farewell-title {
+  margin: 0;
+  font-size: 32px;
+}
+
+body.pc-site .order-step-dialog:has([data-order-step="farewell"]:not([hidden])) .order-farewell-stage {
+  margin-top: 16px;
+}
+
+body.pc-site .order-step-dialog:has([data-order-step="farewell"]:not([hidden])) .order-farewell-message {
+  margin-top: 16px;
+  padding-top: 16px;
+  font-size: 21px;
 }
 
 @media (max-width: 760px) {
   .order-step-dialog:has([data-order-step="farewell"]:not([hidden])) {
     width: min(calc((100dvh - 24px) * 3 / 4), calc(100vw - 24px));
     height: min(calc(100dvh - 24px), calc(min(calc((100dvh - 24px) * 3 / 4), calc(100vw - 24px)) * 4 / 3));
-    padding: 24px 18px 16px;
+    padding: 24px 18px 20px;
   }
 }
 
@@ -2343,4 +2375,74 @@ body.pc-site .payment-soon-dialog.cart-added-dialog {
 body.pc-site .payment-soon-dialog.cart-added-dialog h2 {
   margin: 0;
   font-size: 36px;
+}
+
+.order-loading {
+  position: fixed;
+  z-index: 220;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.order-loading[hidden] {
+  display: none;
+}
+
+.order-loading-card {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 320px);
+  padding: 32px 22px 28px;
+  border-radius: 16px;
+  background: #fff;
+  color: #111;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.order-loading-spinner {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 18px;
+  border: 5px solid #e6e6e6;
+  border-top-color: #111;
+  border-radius: 50%;
+}
+
+.order-loading-card strong {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.04em;
+}
+
+.order-loading-card p {
+  margin: 6px 0 0;
+  color: #555;
+  font-size: 15px;
+}
+
+body.pc-site .order-loading-card {
+  width: min(100%, 480px);
+  padding: 48px 33px 42px;
+  border-radius: 24px;
+}
+
+body.pc-site .order-loading-spinner {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 27px;
+  border-width: 7px;
+}
+
+body.pc-site .order-loading-card strong {
+  font-size: 28px;
+}
+
+body.pc-site .order-loading-card p {
+  margin-top: 9px;
+  font-size: 22px;
 }
