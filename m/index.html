@@ -284,7 +284,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" />
   <link rel="stylesheet" href="../css/product.css?v=67" />
   <link rel="stylesheet" href="../css/cart.css?v=4" />
-  <link rel="stylesheet" href="./css/mobile.css?v=67" />
+  <link rel="stylesheet" href="./css/mobile.css?v=68" />
   <script>window.YEOSU_ASSET_ROOT = "../";</script>
 </head>
 <body>
@@ -379,21 +379,21 @@
       </div>
     </section>
 
-    <section class="certificate-gallery" aria-label="인증서">
-      <div class="certificate-row" aria-label="표창장">
-        <img src="../assets/images/100년.png" alt="여수명가 백년소공인 확인서" />
-        <img src="../assets/images/전라남도 표창장 인증서.png" alt="여수명가 전라남도 표창장" />
-        <img src="../assets/images/중소벤처기업부 표창장 인증서.png" alt="여수명가 중소벤처기업부 표창장" />
-      </div>
-      <div class="certificate-row" aria-label="품질·안전 인증서">
-        <img src="../assets/images/글로벌 인증기관1.png" alt="여수명가 글로벌 인증기관 인증서" loading="lazy" />
-        <img src="../assets/images/식품안전경영시스템 인증2.png" alt="여수명가 식품안전경영시스템 인증서" loading="lazy" />
-        <img src="../assets/images/위험성평가 인정서 3.png" alt="여수명가 위험성평가 인정서" loading="lazy" />
-      </div>
-      <div class="certificate-row" aria-label="위촉장·표창장">
-        <img src="../assets/images/전라남도 수산조정위원 위촉장.png" alt="여수명가 전라남도 수산조정위원 위촉장" loading="lazy" />
-        <img src="../assets/images/금빛 테두리의 여수시 표창장.png" alt="여수명가 여수시 표창장" loading="lazy" />
-        <img src="../assets/images/국회 표창장 금장 장식 스캔.png" alt="여수명가 국회 표창장" loading="lazy" />
+    <section class="certificate-gallery" aria-label="인증서" data-certificate-gallery>
+      <div class="certificate-scroller" tabindex="0" aria-label="인증서 목록, 좌우로 넘겨 보기" data-certificate-scroller>
+        <div class="certificate-track" data-certificate-track>
+          <div class="certificate-set" data-certificate-set>
+            <img src="../assets/images/100년.png" alt="여수명가 백년소공인 확인서" width="1086" height="1448" loading="lazy" draggable="false" />
+            <img src="../assets/images/전라남도 표창장 인증서.png" alt="여수명가 전라남도 표창장" width="1065" height="1476" loading="lazy" draggable="false" />
+            <img src="../assets/images/중소벤처기업부 표창장 인증서.png" alt="여수명가 중소벤처기업부 표창장" width="1083" height="1452" loading="lazy" draggable="false" />
+            <img src="../assets/images/글로벌 인증기관1.png" alt="여수명가 글로벌 인증기관 인증서" width="1055" height="1491" loading="lazy" draggable="false" />
+            <img src="../assets/images/식품안전경영시스템 인증2.png" alt="여수명가 식품안전경영시스템 인증서" width="1055" height="1491" loading="lazy" draggable="false" />
+            <img src="../assets/images/위험성평가 인정서 3.png" alt="여수명가 위험성평가 인정서" width="1104" height="1424" loading="lazy" draggable="false" />
+            <img src="../assets/images/전라남도 수산조정위원 위촉장.png" alt="여수명가 전라남도 수산조정위원 위촉장" width="1064" height="1478" loading="lazy" draggable="false" />
+            <img src="../assets/images/금빛 테두리의 여수시 표창장.png" alt="여수명가 여수시 표창장" width="1067" height="1474" loading="lazy" draggable="false" />
+            <img src="../assets/images/국회 표창장 금장 장식 스캔.png" alt="여수명가 국회 표창장" width="1122" height="1402" loading="lazy" draggable="false" />
+          </div>
+        </div>
       </div>
     </section>
 
@@ -760,6 +760,7 @@
   <script src="../js/services/order-service.js?v=37"></script>
   <script src="../js/services/payment-service.js?v=2"></script>
   <script src="../js/main.js?v=11"></script>
+  <script src="../js/certificate-slider.js?v=4"></script>
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" data-postcode-script></script>
   <script src="../js/order-flow.js?v=59"></script>
   <script src="../js/set-purchase.js?v=3"></script>

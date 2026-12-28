@@ -250,28 +250,62 @@ body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
 }
 
 .certificate-gallery {
-  display: grid;
-  gap: clamp(28px, 3vw, 56px);
-  width: min(calc(100% - clamp(28px, 4vw, 80px)), var(--max));
+  --cert-height: clamp(220px, 24vw, 340px);
+  --cert-gap: clamp(16px, 2vw, 32px);
+  width: 100%;
   margin: 0 auto;
-  padding: clamp(48px, 6vw, 128px) 0;
+  padding: clamp(32px, 4vw, 72px) 0;
   background: #fff;
+  overflow: hidden;
 }
 
-.certificate-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: clamp(12px, 1.6vw, 32px);
-  width: 100%;
+.certificate-scroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  padding: 16px 0 32px;
+  scrollbar-width: none;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 
-.certificate-row img {
-  width: 100%;
+.certificate-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.certificate-scroller:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: -2px;
+}
+
+.certificate-scroller.is-dragging {
+  cursor: grabbing;
+}
+
+.certificate-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.certificate-set {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cert-gap);
+  padding-right: var(--cert-gap);
+}
+
+.certificate-set img {
+  flex: none;
+  width: auto;
   max-width: none;
-  height: auto;
+  height: var(--cert-height);
   object-fit: contain;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .thanks-banner > img:first-child {
@@ -1241,13 +1275,9 @@ body.pc-site .hero-copy h1 {
 }
 
 body.pc-site .certificate-gallery {
-  gap: clamp(28px, calc(var(--pc-frame) * 0.03), 56px);
-  width: min(calc(100% - clamp(28px, calc(var(--pc-frame) * 0.04), 80px)), var(--max));
-  padding: clamp(48px, calc(var(--pc-frame) * 0.06), 128px) 0;
-}
-
-body.pc-site .certificate-row {
-  gap: clamp(12px, calc(var(--pc-frame) * 0.016), 32px);
+  --cert-height: clamp(220px, calc(var(--pc-frame) * 0.24), 340px);
+  --cert-gap: clamp(16px, calc(var(--pc-frame) * 0.02), 32px);
+  padding: clamp(32px, calc(var(--pc-frame) * 0.04), 72px) 0;
 }
 
 @media (min-aspect-ratio: 16 / 10) {
