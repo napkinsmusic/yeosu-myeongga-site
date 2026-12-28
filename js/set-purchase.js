@@ -44,11 +44,10 @@
     quantity,
   });
 
-  root.querySelector('[data-add-cart]')?.addEventListener('click', () => {
+  root.querySelector('[data-add-cart]')?.addEventListener('click', (event) => {
     window.YEOSU_CART.add(currentItem());
-    const message = '장바구니에 담았습니다.';
-    actionMessage.textContent = message;
-    window.YEOSU_UI?.showMessage(message, 'success');
+    actionMessage.textContent = '';
+    window.YEOSU_UI?.showCartAdded(event.currentTarget);
   });
 
   root.querySelector('[data-buy-now]')?.addEventListener('click', (event) => {

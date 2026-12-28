@@ -1,0 +1,78 @@
+.page-back {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 24px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #111;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateY(-50%);
+}
+
+.page-back-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+.page-back svg {
+  width: 26px;
+  height: 26px;
+}
+
+.page-back-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #fff, 0 0 8px #fff;
+}
+
+.error-header:has(.page-back) {
+  position: relative;
+  min-height: 92px;
+}
+
+.site-header:has(.page-back) {
+  min-height: 88px;
+}
+
+@media (max-width: 760px) {
+  html:has(.page-back) {
+    --logo-w: min(calc(100vw - 150px), 200px);
+    --header-h: max(88px, calc(var(--logo-h) + var(--header-pad) + 8px));
+  }
+
+  .page-back {
+    left: 12px;
+    gap: 4px;
+  }
+
+  .page-back-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .page-back svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .site-header:has(.page-back) .header-right .header-action {
+    display: none;
+  }
+}

@@ -15,7 +15,62 @@ function showSiteMessage(message, type = 'info') {
   window.setTimeout(() => toast.remove(), 4200);
 }
 
-window.YEOSU_UI = Object.freeze({ showMessage: showSiteMessage });
+function showCartAdded(trigger) {
+  let modal = document.querySelector('[data-cart-added-modal]');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.className = 'payment-soon-modal cart-added-modal';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.setAttribute('data-cart-added-modal', '');
+    modal.inert = true;
+    modal.innerHTML = `
+      <div class="payment-soon-dialog cart-added-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-added-title">
+        <h2 id="cart-added-title">장바구니에 담았습니다.</h2>
+        <div class="cart-added-actions">
+          <a class="purchase-button secondary order-step-next" href="./index.html#all-products" data-cart-added-products>상품 보기</a>
+          <a class="purchase-button primary order-step-next" href="./cart.html" data-cart-added-cart>장바구니 보기</a>
+        </div>
+      </div>
+    `;
+    document.body.append(modal);
+
+    const close = () => {
+      if (!modal.classList.contains('is-open')) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      modal.inert = true;
+      modal.returnFocus?.focus?.({ preventScroll: true });
+    };
+    modal.querySelector('[data-cart-added-products]').addEventListener('click', (event) => {
+      const products = document.getElementById('all-products');
+      if (!products) return;
+      event.preventDefault();
+      close();
+      const setWindow = document.querySelector('[data-set-window]');
+      if (setWindow && !setWindow.hidden) {
+        setWindow.hidden = true;
+        document.body.classList.remove('no-scroll');
+      }
+      products.scrollIntoView({ block: 'start' });
+    });
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) close();
+    });
+    window.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !modal.classList.contains('is-open')) return;
+      event.stopImmediatePropagation();
+      close();
+    }, true);
+  }
+
+  modal.returnFocus = trigger || document.activeElement;
+  modal.inert = false;
+  modal.classList.add('is-open');
+  modal.setAttribute('aria-hidden', 'false');
+  modal.querySelector('[data-cart-added-cart]').focus({ preventScroll: true });
+}
+
+window.YEOSU_UI = Object.freeze({ showMessage: showSiteMessage, showCartAdded });
 
 function createProductCard(product) {
   const article = document.createElement('article');
@@ -396,6 +451,20 @@ function initSetWindow() {
 }
 
 initSetWindow();
+
+if (window.location.hash === '#all-products') {
+  const products = document.getElementById('all-products');
+  if (products) {
+    let moved = false;
+    const stop = () => { moved = true; };
+    ['wheel', 'touchstart', 'keydown'].forEach((type) => window.addEventListener(type, stop, { once: true, passive: true }));
+    const align = () => {
+      if (!moved) products.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    window.requestAnimationFrame(align);
+    window.addEventListener('load', align, { once: true });
+  }
+}
 
 window.addEventListener('offline', () => {
   showSiteMessage('네트워크 연결이 끊어졌습니다. 연결 상태를 확인해 주세요.', 'error');

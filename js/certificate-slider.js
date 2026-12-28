@@ -65,9 +65,16 @@
   function layout() {
     const next = original.getBoundingClientRect().width;
     if (!next) return;
-    const phase = setWidth ? ((position % setWidth) + setWidth) % setWidth / setWidth : 0;
+    if (setWidth) {
+      const phase = ((position % setWidth) + setWidth) % setWidth / setWidth;
+      setWidth = next;
+      write(wrap(setWidth * (2 + phase)));
+      return;
+    }
     setWidth = next;
-    write(setWidth * (2 + phase));
+    const first = original.querySelector('img')?.getBoundingClientRect();
+    const center = first ? first.left - original.getBoundingClientRect().left + first.width / 2 : 0;
+    write(wrap(setWidth * 2 + center - scroller.clientWidth / 2));
   }
 
   function hold() {

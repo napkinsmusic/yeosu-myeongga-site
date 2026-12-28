@@ -247,7 +247,7 @@
   }
 
   function thanksMessageText(name) {
-    return name ? `반갑습니다, ${name} 고객님!` : '반갑습니다.';
+    return name ? `새해 복 많이 받으세요, ${name}님!` : '새해 복 많이 받으세요!';
   }
 
   function updateThanksMessage(name) {

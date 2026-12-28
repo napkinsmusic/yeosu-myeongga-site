@@ -11,9 +11,18 @@
   <link rel="apple-touch-icon" href="/assets/images/seo/apple-touch-icon.png" />
   <link rel="stylesheet" href="./css/style.css?v=4" />
   <link rel="stylesheet" href="./css/order-complete.css" />
+  <link rel="stylesheet" href="./css/page-back.css?v=1" />
 </head>
 <body class="subpage" data-payment-result="fail">
   <header class="site-header">
+    <button class="page-back" type="button" data-page-back aria-label="뒤로가기">
+      <span class="page-back-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <span class="page-back-label">뒤로가기</span>
+    </button>
     <span></span>
     <a class="brand-logo" href="./index.html">
       <img src="./assets/images/logo.png" alt="여수명가" />
@@ -35,5 +44,6 @@
   </main>
 
   <script src="./js/payment-result.js?v=2"></script>
+  <script src="./js/page-back.js?v=1"></script>
 </body>
 </html>

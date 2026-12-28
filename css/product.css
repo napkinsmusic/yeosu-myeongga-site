@@ -2300,3 +2300,47 @@ body.pc-site .order-farewell-confirm {
   }
 }
 
+.cart-added-modal {
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s;
+}
+
+.cart-added-modal.is-open {
+  visibility: visible;
+}
+
+.payment-soon-dialog.cart-added-dialog {
+  padding-top: 36px;
+}
+
+.payment-soon-dialog.cart-added-dialog h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.cart-added-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.payment-soon-dialog.cart-added-dialog .cart-added-actions .purchase-button,
+body.pc-site .payment-soon-dialog.cart-added-dialog .cart-added-actions .purchase-button {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+body.pc-site .cart-added-actions {
+  gap: 15px;
+  margin-top: 33px;
+}
+
+body.pc-site .payment-soon-dialog.cart-added-dialog {
+  padding-top: 54px;
+}
+
+body.pc-site .payment-soon-dialog.cart-added-dialog h2 {
+  margin: 0;
+  font-size: 36px;
+}

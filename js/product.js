@@ -596,7 +596,7 @@
       });
     };
 
-    const addToCart = () => {
+    const addToCart = (event) => {
       if (!requireOption()) return;
       if (getUnitPrice() === null) {
         const message = '가격 준비 중인 상품입니다.';
@@ -605,9 +605,8 @@
         return;
       }
       window.YEOSU_CART.add(currentItem());
-      const message = '장바구니에 담았습니다.';
-      actionMessage.textContent = message;
-      window.YEOSU_UI?.showMessage(message, 'success');
+      actionMessage.textContent = '';
+      window.YEOSU_UI?.showCartAdded(event?.currentTarget);
     };
 
     document.querySelector('[data-buy-now]')?.addEventListener('click', buyNow);
