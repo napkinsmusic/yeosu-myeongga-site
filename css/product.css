@@ -2446,3 +2446,19 @@ body.pc-site .order-loading-card p {
   margin-top: 9px;
   font-size: 22px;
 }
+
+body.pc-site iframe[src*="tosspayments"],
+body.pc-site iframe[src*="toss.im"],
+body.pc-site iframe[name*="toss"],
+body.pc-site .toss-payment-frame {
+  transform: scale(1.5) !important;
+  transform-origin: center center !important;
+}
+
+body.pc-site .toss-payment-overlay {
+  overflow: visible !important;
+}
+
+html:has(body.pc-site .toss-payment-frame) {
+  overflow: visible;
+}

@@ -631,6 +631,27 @@
     $('.order-loading-spinner', layer)?.getAnimations?.().forEach((animation) => animation.cancel());
   }
 
+  function isTossFrame(node) {
+    if (!node || node.tagName !== 'IFRAME') return false;
+    const hint = `${node.src || ''} ${node.getAttribute('src') || ''} ${node.name || ''} ${node.id || ''} ${node.className || ''}`;
+    return /toss/i.test(hint);
+  }
+
+  function enlargeTossWindow(frame) {
+    if (!document.body.classList.contains('pc-site') || !frame || frame.dataset.tossScaled) return;
+    frame.dataset.tossScaled = '1';
+    frame.classList.add('toss-payment-frame');
+    let node = frame.parentElement;
+    while (node && node !== document.body && node !== document.documentElement) {
+      node.classList.add('toss-payment-overlay');
+      node = node.parentElement;
+    }
+  }
+
+  function findTossFrame() {
+    return [...document.querySelectorAll('iframe')].find(isTossFrame) || null;
+  }
+
   function restoreSubmitButton(submitButton) {
     hideOrderLoading();
     state.submitting = false;
@@ -1395,12 +1416,18 @@
     if (submitButton) submitButton.textContent = '결제창으로 이동하는 중';
     showOrderLoading('결제창으로 이동하고 있습니다');
     const tossWatcher = new MutationObserver(() => {
-      if (document.querySelector('iframe[src*="tosspayments"], iframe[name*="toss"]')) {
-        hideOrderLoading();
-        tossWatcher.disconnect();
-      }
+      const frame = findTossFrame();
+      if (!frame) return;
+      enlargeTossWindow(frame);
+      hideOrderLoading();
+      tossWatcher.disconnect();
     });
-    tossWatcher.observe(document.body, { childList: true, subtree: true });
+    tossWatcher.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['src', 'name', 'id', 'class'],
+    });
     try {
       await global.YEOSU_PAYMENT_SERVICE.startTossPayment({
         orderId: order.orderId,
