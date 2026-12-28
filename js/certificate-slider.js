@@ -85,7 +85,7 @@
     lastTime = now;
     if (syncFromScroll()) hold();
     if (setWidth && canRun(now)) {
-      write(wrap(position - (speed * dt) / 1000));
+      write(wrap(position + (speed * dt) / 1000));
     } else if (setWidth && !touching && !dragging && now >= resumeAt) {
       const wrapped = wrap(position);
       if (wrapped !== position) write(wrapped);
