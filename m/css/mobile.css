@@ -283,6 +283,9 @@
 
 .site-footer {
   padding: 22px 84px 28px 24px;
+  border-top: 1px solid #e6e6e6;
+  background: #fff;
+  color: #111;
 }
 
 .footer-brand {
@@ -292,6 +295,7 @@
 }
 
 .site-footer p {
+  color: #6f6f6f;
   font-size: 12px;
   line-height: 1.55;
   word-break: keep-all;

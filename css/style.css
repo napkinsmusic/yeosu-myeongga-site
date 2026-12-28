@@ -803,8 +803,9 @@ body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
 
 .site-footer {
   padding: 72px max(5cqw, 24px) 42px;
-  background: var(--dark);
-  color: #fff;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
 }
 
 .footer-brand {
@@ -816,7 +817,7 @@ body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
 
 .site-footer p {
   margin: 4px 0;
-  color: #c7c7c7;
+  color: var(--muted);
 }
 
 .footer-links {
