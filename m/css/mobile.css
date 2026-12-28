@@ -687,42 +687,44 @@ body {
   width: min(360px, calc(100% - 24px));
 }
 
-.official-site {
-  width: 100%;
-  margin: 0;
-  padding: 18px 12px 4px;
-  text-align: center;
-}
-
-.official-site-title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.4;
-  word-break: keep-all;
-}
-
 .brand-about {
   width: 100%;
   margin: 0 auto;
-  padding: 12px 20px 36px;
+  padding: 16px 24px 40px;
   text-align: center;
   word-break: keep-all;
 }
 
 .brand-about h2 {
-  margin: 0 0 10px;
-  font-size: 18px;
+  margin: 0 0 16px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.03em;
+  line-height: 1.4;
 }
 
 .brand-about p {
-  margin: 0 0 8px;
+  margin: 0 0 14px;
   color: #444;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.8;
+  text-wrap: balance;
+}
+
+.brand-about-line {
+  display: inline;
+}
+
+.brand-about .brand-about-note {
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid #e5e5e5;
+  color: #666;
+  font-size: 13px;
+}
+
+.brand-about-note .brand-about-line {
+  display: block;
 }
 
 .brand-about .nowrap {
@@ -733,16 +735,39 @@ body {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px 18px;
+  gap: 12px;
+  margin-top: 16px;
 }
 
 .brand-about-link {
-  display: inline-block;
-  margin-top: 6px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid currentColor;
-  font-size: 14px;
-  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.brand-about-link svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.brand-about-link.is-youtube {
+  background: #ff0000;
+}
+
+.brand-about-link.is-instagram {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+}
+
+.brand-about-link.is-kakao {
+  background: #fee500;
+  color: #191919;
 }
 
 .set-banner {
