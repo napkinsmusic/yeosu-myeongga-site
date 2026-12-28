@@ -88,7 +88,8 @@ function createProductCard(product) {
   if (product.thumbnail) {
     const image = document.createElement('img');
     image.alt = product.name;
-    image.loading = 'lazy';
+    image.fetchPriority = 'low';
+    image.decoding = 'async';
     const showPlaceholder = () => {
       if (image.isConnected) image.replaceWith(placeholder);
     };

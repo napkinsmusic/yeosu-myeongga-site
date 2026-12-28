@@ -127,7 +127,7 @@ body:not(.subpage):not(.error-page) .brand-logo img {
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #151515 url("../assets/images/main 1.png") center / cover no-repeat;
+  background: #151515 url("../assets/images/main 1.webp") center / cover no-repeat;
 }
 
 .hero-video {

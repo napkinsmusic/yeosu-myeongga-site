@@ -1112,7 +1112,7 @@
 
     let logo = null;
     try {
-      logo = await loadImage(assetUrl('./assets/images/logo.png'));
+      logo = await loadImage(assetUrl('./assets/images/logo.webp'));
     } catch {
       logo = null;
     }

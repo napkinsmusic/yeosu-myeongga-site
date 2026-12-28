@@ -137,7 +137,7 @@
   window.YEOSU_ASSET_URL = assetUrl;
 
   function namedProductImage(name) {
-    return assetUrl(`./assets/images/products/${name}.png`);
+    return assetUrl(`./assets/images/products/${name}.webp`);
   }
 
   function namedProductVideo(name) {
