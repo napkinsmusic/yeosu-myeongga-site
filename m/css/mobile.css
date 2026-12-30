@@ -123,17 +123,14 @@
 .thanks-photo {
   position: relative;
   width: 100%;
-  aspect-ratio: 2 / 1;
   overflow: hidden;
-  background: #f3f2ef;
+  background: #fff;
 }
 
 .thanks-photo img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  height: auto;
 }
 
 .thanks-photo .thanks-copy,

@@ -244,9 +244,8 @@ body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
 .thanks-banner {
   position: relative;
   width: 100%;
-  aspect-ratio: 2000 / 1000;
   overflow: hidden;
-  background: #f3f2ef;
+  background: #fff;
 }
 
 .certificate-gallery {
@@ -330,9 +329,7 @@ body.pc-site .thanks-banner.is-motion-ready.is-copy-visible .thanks-copy {
 .thanks-banner > img:first-child {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  height: auto;
 }
 
 .thanks-copy {
