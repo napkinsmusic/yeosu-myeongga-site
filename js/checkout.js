@@ -19,7 +19,7 @@
   }
 
   function getUnitPrice(product, selectedOption) {
-    if (selectedOption && Number.isFinite(selectedOption.price)) return selectedOption.price;
+    if (selectedOption) return Number.isFinite(selectedOption.price) ? selectedOption.price : null;
     if (product?.id === 'pollack-roe') return 10000;
     const salePrice = product?.salePrice;
     const price = salePrice ?? product?.price;

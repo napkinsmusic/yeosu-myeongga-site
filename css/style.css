@@ -989,8 +989,10 @@ body.pc-site .set-banner {
   text-align: center;
 }
 
-button.set-card {
+button.set-card,
+a.set-card {
   cursor: pointer;
+  text-decoration: none;
 }
 
 .set-tile {
@@ -1248,7 +1250,7 @@ button.set-card {
   width: min(100%, 760px);
   max-height: min(86vh, 860px);
   overflow: auto;
-  padding: 36px 32px 28px;
+  padding: 52px 32px 28px;
   border-top: 4px solid #b42318;
   background: #fffaf4;
   color: #1a1210;
@@ -1258,6 +1260,7 @@ button.set-card {
   position: absolute;
   top: 10px;
   right: 12px;
+  z-index: 2;
   width: 44px;
   height: 44px;
   border: 0;
@@ -1266,6 +1269,10 @@ button.set-card {
   font-size: 32px;
   line-height: 1;
   cursor: pointer;
+}
+
+.set-window-gallery {
+  margin: 8px 0 20px;
 }
 
 .set-window-card h2 {
@@ -1335,6 +1342,16 @@ button.set-card {
   border-radius: 50%;
 }
 
+.set-window-option {
+  margin: 18px 0 0;
+  padding: 0;
+  background: transparent;
+}
+
+.set-window-card.is-set-option-open {
+  padding-bottom: 148px;
+}
+
 .set-window-note {
   display: flex;
   justify-content: flex-end;
@@ -1350,6 +1367,16 @@ button.set-card {
   position: static;
   margin-top: 8px;
   padding-top: 0;
+}
+
+.set-window-details {
+  width: 100%;
+  margin-top: 8px;
+  padding-bottom: 8px;
+}
+
+.set-window-details .detail-section h2 {
+  font-size: clamp(22px, 2.4vw, 28px);
 }
 
 body.pc-site {

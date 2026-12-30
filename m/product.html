@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" />
-  <link rel="stylesheet" href="../css/product.css?v=77" />
+  <link rel="stylesheet" href="../css/product.css?v=80" />
   <link rel="stylesheet" href="../css/cart.css?v=6" />
   <link rel="stylesheet" href="./css/mobile.css?v=72" />
   <script>window.YEOSU_ASSET_ROOT = "../";</script>
@@ -93,6 +93,19 @@
           <p class="product-short-description" data-product-short-description></p>
 
           <div class="product-price" data-product-price></div>
+
+          <div class="set-composition" data-set-composition hidden>
+            <p class="set-composition-lead" data-set-lead></p>
+            <table class="set-composition-table">
+              <thead>
+                <tr>
+                  <th scope="col">구성품</th>
+                  <th scope="col">용량·수량</th>
+                </tr>
+              </thead>
+              <tbody data-set-items></tbody>
+            </table>
+          </div>
 
           <div class="option-field" data-product-options hidden>
             <label for="product-option">필수 선택</label>
@@ -475,7 +488,7 @@
     </nav>
   </footer>
 
-  <script src="../js/products.js?v=20261230a"></script>
+  <script src="../js/products.js?v=20261230e"></script>
   <script src="../js/store-config.js?v=7"></script>
   <script src="../js/firebase/firebase-config.js"></script>
   <script src="../js/services/product-service.js"></script>
@@ -487,6 +500,6 @@
   <script src="../js/main.js?v=13"></script>
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" data-postcode-script></script>
   <script src="../js/order-flow.js?v=63"></script>
-  <script src="../js/product.js?v=35"></script>
+  <script src="../js/product.js?v=37"></script>
 </body>
 </html>

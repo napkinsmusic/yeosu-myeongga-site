@@ -277,14 +277,14 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=67" />
+  <link rel="stylesheet" href="../css/style.css?v=73" />
   <link rel="preload" as="video" href="../assets/video/hero.mp4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" />
-  <link rel="stylesheet" href="../css/product.css?v=77" />
+  <link rel="stylesheet" href="../css/product.css?v=78" />
   <link rel="stylesheet" href="../css/cart.css?v=6" />
-  <link rel="stylesheet" href="./css/mobile.css?v=85" />
+  <link rel="stylesheet" href="./css/mobile.css?v=90" />
   <script>window.YEOSU_ASSET_ROOT = "../";</script>
   <script>document.documentElement.classList.add("hero-typing-pending");setTimeout(function(){document.documentElement.classList.remove("hero-typing-pending");},4000);</script>
 </head>
@@ -339,7 +339,7 @@
     </section>
 
     <section class="set-banner" aria-label="세트 메뉴">
-      <button class="set-card" type="button" data-set-open aria-label="A 설날 효도 한상 세트, 정가 172,000원, 할인가 162,000원">
+      <a class="set-card" href="./product.html?id=seollal-hyodo-hansang" aria-label="A 설날 효도 한상 세트, 정가 172,000원, 할인가 162,000원">
         <span class="set-tile">
           <img src="../assets/images/sets/set-1.jpg?v=2" alt="A 설날 효도 한상 세트" />
           <span class="set-tile-price is-sale">
@@ -350,8 +350,8 @@
             </strong>
           </span>
         </span>
-      </button>
-      <button class="set-card" type="button" data-set-open aria-label="B 설날 밥도둑 4종 세트, 정가 137,000원, 할인가 127,000원">
+      </a>
+      <a class="set-card" href="./product.html?id=seollal-bapduduk-4" aria-label="B 설날 밥도둑 4종 세트, 정가 137,000원, 할인가 127,000원">
         <span class="set-tile">
           <img src="../assets/images/sets/set-2.jpg?v=2" alt="B 설날 밥도둑 4종 세트" />
           <span class="set-tile-price is-sale">
@@ -362,8 +362,8 @@
             </strong>
           </span>
         </span>
-      </button>
-      <button class="set-card" type="button" data-set-open aria-label="C 설날 감사 실속 세트, 정가 96,000원, 할인가 86,000원">
+      </a>
+      <a class="set-card" href="./product.html?id=seollal-gamsa-silsok" aria-label="C 설날 감사 실속 세트, 정가 96,000원, 할인가 86,000원">
         <span class="set-tile">
           <img src="../assets/images/sets/set-3.jpg?v=2" alt="C 설날 감사 실속 세트" />
           <span class="set-tile-price is-sale">
@@ -374,7 +374,7 @@
             </strong>
           </span>
         </span>
-      </button>
+      </a>
     </section>
 
     <!-- SIGNATURE PRODUCTS -->
@@ -467,93 +467,6 @@
       </div>
     </section>
   </main>
-
-  <div class="set-window" data-set-window hidden>
-    <div class="set-window-card" role="dialog" aria-modal="true" aria-labelledby="set-window-title">
-      <button class="set-window-close" type="button" data-set-close aria-label="닫기">×</button>
-      <h2 id="set-window-title">설날 효도 한상 세트</h2>
-      <p class="set-window-lead">총 6종</p>
-      <table class="set-window-table">
-        <thead>
-          <tr>
-            <th scope="col">구성품</th>
-            <th scope="col">용량·수량</th>
-            <th scope="col">가격</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><img src="../assets/images/products/꽃게 간장게장.webp" alt="" />꽃게 간장게장</td>
-            <td>2.5kg</td>
-            <td class="set-price"><s>85,000원</s><strong>76,500원</strong></td>
-          </tr>
-          <tr>
-            <td><img src="../assets/images/products/새우대하장.webp" alt="" />새우대하장</td>
-            <td>500g (9마리)</td>
-            <td class="set-price"><s>25,000원</s><strong>22,500원</strong></td>
-          </tr>
-          <tr>
-            <td><img src="../assets/images/products/조기.webp" alt="" />조기</td>
-            <td>2마리</td>
-            <td class="set-price"><s>24,000원</s><strong>21,600원</strong></td>
-          </tr>
-          <tr>
-            <td><img src="../assets/images/products/돌산 갓김치.webp" alt="" />돌산 갓김치</td>
-            <td>1kg</td>
-            <td class="set-price"><s>10,000원</s><strong>9,000원</strong></td>
-          </tr>
-          <tr>
-            <td><img src="../assets/images/products/고추장 굴비.webp" alt="" />고추장 굴비</td>
-            <td>100g</td>
-            <td class="set-price"><s>6,000원</s><strong>5,400원</strong></td>
-          </tr>
-          <tr>
-            <td><img src="../assets/images/products/백명란.webp" alt="" />백명란</td>
-            <td>200g</td>
-            <td class="set-price"><s>10,000원</s><strong>9,000원</strong></td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="set-window-note"><s>172,000원</s> <strong>162,000원</strong></p>
-      <div class="product-purchase set-purchase" data-set-purchase>
-        <div class="quantity-field">
-          <span>수량</span>
-          <div class="quantity-control">
-            <button type="button" aria-label="수량 줄이기" data-quantity-minus>−</button>
-            <input type="number" value="1" min="1" inputmode="numeric" aria-label="상품 수량" data-quantity />
-            <button type="button" aria-label="수량 늘리기" data-quantity-plus>+</button>
-          </div>
-        </div>
-
-        <div class="product-total">
-          <div class="product-shipping-status" data-product-shipping-status hidden>
-            <span>배송비</span>
-            <strong data-product-shipping-fee></strong>
-          </div>
-          <div class="product-total-amount">
-            <span>총 상품금액</span>
-            <strong data-product-total></strong>
-          </div>
-        </div>
-
-        <dl class="product-meta">
-          <div>
-            <dt>출고안내</dt>
-            <dd>평일 오후1시 이전 결제 시 당일 출고</dd>
-          </div>
-        </dl>
-
-        <p class="product-stock-message" data-stock-message hidden></p>
-
-        <div class="purchase-actions">
-          <button class="purchase-button secondary" type="button" data-add-cart>장바구니 담기</button>
-          <button class="purchase-button primary purchase-main" type="button" data-buy-now>주문하기</button>
-          <button class="purchase-button kakao" type="button" data-kakao-inquiry>카카오톡으로 문의하기</button>
-        </div>
-        <p class="action-message" role="status" aria-live="polite" data-action-message></p>
-      </div>
-    </div>
-  </div>
 
   <a class="cart-fab" href="./cart.html" data-cart-fab aria-label="장바구니">
     <span class="cart-fab-icon">
@@ -766,19 +679,18 @@
   <!-- Placeholder anchors for future pages / modules -->
   <div id="company-detail" hidden></div>
 
-  <script src="../js/products.js?v=20261230a"></script>
+  <script src="../js/products.js?v=20261230d"></script>
   <script src="../js/store-config.js?v=7"></script>
   <script src="../js/firebase/firebase-config.js"></script>
-  <script src="../js/services/product-service.js?v=2"></script>
+  <script src="../js/services/product-service.js?v=3"></script>
   <script src="../js/cart-service.js"></script>
   <script src="../js/purchase-service.js?v=3"></script>
   <script src="../js/payment-public.js?v=2"></script>
   <script src="../js/services/order-service.js?v=37"></script>
   <script src="../js/services/payment-service.js?v=2"></script>
-  <script src="../js/main.js?v=17"></script>
+  <script src="../js/main.js?v=24"></script>
   <script src="../js/certificate-slider.js?v=8"></script>
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" data-postcode-script></script>
   <script src="../js/order-flow.js?v=63"></script>
-  <script src="../js/set-purchase.js?v=4"></script>
 </body>
 </html>

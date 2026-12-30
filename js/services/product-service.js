@@ -84,10 +84,25 @@
         .map(normalizeProduct)
         .filter((product) => !product.isDeleted)
         .sort((a, b) => a.displayOrder - b.displayOrder);
-      const localSet = getLocalProducts().find((product) => product.id === 'seollal-hyodo-hansang');
-      global.YEOSU_RUNTIME_PRODUCTS = localSet && !remoteProducts.some((product) => product.id === localSet.id)
-        ? [...remoteProducts, localSet]
-        : remoteProducts;
+      const localSets = getLocalProducts().filter((product) =>
+        ['seollal-hyodo-hansang', 'seollal-bapduduk-4', 'seollal-gamsa-silsok'].includes(product.id),
+      );
+      const mergedProducts = remoteProducts.map((product) => {
+        const local = localSets.find((item) => item.id === product.id);
+        if (!local) return product;
+        return {
+          ...product,
+          setLead: product.setLead || local.setLead,
+          setItems: Array.isArray(local.setItems) && local.setItems.length ? local.setItems : product.setItems,
+          options: Array.isArray(local.options) && local.options.length ? local.options : product.options,
+        };
+      });
+      const missingSets = localSets.filter(
+        (product) => !mergedProducts.some((remote) => remote.id === product.id),
+      );
+      global.YEOSU_RUNTIME_PRODUCTS = missingSets.length
+        ? [...mergedProducts, ...missingSets]
+        : mergedProducts;
       return global.YEOSU_RUNTIME_PRODUCTS;
     } catch (error) {
       console.error('상품 데이터를 불러오지 못했습니다.', error);

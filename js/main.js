@@ -46,11 +46,6 @@ function showCartAdded(trigger) {
       if (!products) return;
       event.preventDefault();
       close();
-      const setWindow = document.querySelector('[data-set-window]');
-      if (setWindow && !setWindow.hidden) {
-        setWindow.hidden = true;
-        document.body.classList.remove('no-scroll');
-      }
       products.scrollIntoView({ block: 'start' });
     });
     modal.addEventListener('click', (event) => {
@@ -146,7 +141,7 @@ async function renderProducts() {
     : window.YEOSU_PRODUCT_SERVICE
       ? await window.YEOSU_PRODUCT_SERVICE.listProducts()
       : store?.products ?? [];
-  const visibleProducts = products.filter((product) => product.isVisible && !product.isDeleted && product.id !== 'seollal-hyodo-hansang');
+  const visibleProducts = products.filter((product) => product.isVisible && !product.isDeleted && !String(product.id).startsWith('seollal-'));
   const featuredProducts = visibleProducts
     .filter((product) => product.isFeatured)
     .sort((a, b) => (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999));
@@ -483,62 +478,6 @@ function initSetTiles() {
 }
 
 initSetTiles();
-
-function initSetWindow() {
-  const openButtons = document.querySelectorAll('[data-set-open]');
-  if (!openButtons.length) return;
-
-  const closeSoon = () => {
-    const modal = document.querySelector('[data-set-soon-modal]');
-    if (!modal?.classList.contains('is-open')) return;
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-    modal.inert = true;
-    modal.returnFocus?.focus?.({ preventScroll: true });
-  };
-
-  const openSoon = (trigger) => {
-    let modal = document.querySelector('[data-set-soon-modal]');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.className = 'payment-soon-modal';
-      modal.setAttribute('data-set-soon-modal', '');
-      modal.setAttribute('aria-hidden', 'true');
-      modal.inert = true;
-      modal.innerHTML = `
-        <div class="payment-soon-dialog" role="dialog" aria-modal="true" aria-labelledby="set-soon-title">
-          <button class="sms-modal-close" type="button" aria-label="닫기" data-set-soon-close>×</button>
-          <h2 id="set-soon-title">상품 정보를 준비 중입니다.</h2>
-          <button class="payment-soon-dismiss" type="button" data-set-soon-close>닫기</button>
-        </div>
-      `;
-      document.body.append(modal);
-      modal.querySelectorAll('[data-set-soon-close]').forEach((button) => {
-        button.addEventListener('click', closeSoon);
-      });
-      modal.addEventListener('click', (event) => {
-        if (event.target === modal) closeSoon();
-      });
-      window.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' || !modal.classList.contains('is-open')) return;
-        event.stopImmediatePropagation();
-        closeSoon();
-      }, true);
-    }
-
-    modal.returnFocus = trigger || document.activeElement;
-    modal.inert = false;
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-    modal.querySelector('[data-set-soon-close]')?.focus({ preventScroll: true });
-  };
-
-  openButtons.forEach((button) => {
-    button.addEventListener('click', (event) => openSoon(event.currentTarget));
-  });
-}
-
-initSetWindow();
 
 if (window.location.hash === '#all-products') {
   const products = document.getElementById('all-products');

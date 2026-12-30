@@ -37,9 +37,53 @@
   let quantity = 1;
 
   function getUnitPrice() {
-    if (selectedOption) return selectedOption.price;
+    if (selectedOption) return Number.isFinite(selectedOption.price) ? selectedOption.price : null;
     if (temporaryPrice !== null) return temporaryPrice;
     return product.salePrice ?? product.price;
+  }
+
+  function isSetProduct() {
+    return String(product.id).startsWith('seollal-');
+  }
+
+  function productAssetPath(fileName) {
+    const root = window.YEOSU_ASSET_ROOT || './';
+    return `${root}assets/images/products/${fileName}`;
+  }
+
+  function optionText(option) {
+    return Number.isFinite(option?.price) ? `${option.label} — ${formatWon(option.price)}` : option?.label || '';
+  }
+
+  const setItems = Array.isArray(product.setItems) ? product.setItems : [];
+  const setComposition = document.querySelector('[data-set-composition]');
+  const setLead = document.querySelector('[data-set-lead]');
+  const setItemBody = document.querySelector('[data-set-items]');
+
+  function renderSetComposition(extraItems = []) {
+    if (!setComposition || !setItemBody || !setItems.length) {
+      if (setComposition) setComposition.hidden = true;
+      return;
+    }
+    setComposition.hidden = false;
+    if (setLead) setLead.textContent = product.setLead || product.shortDescription || '';
+    setItemBody.replaceChildren(
+      ...[...setItems, ...extraItems].map((item) => {
+        const row = document.createElement('tr');
+        const name = document.createElement('td');
+        const spec = document.createElement('td');
+        if (item.image) {
+          const image = document.createElement('img');
+          image.src = productAssetPath(item.image);
+          image.alt = '';
+          name.append(image);
+        }
+        name.append(item.name);
+        spec.textContent = item.spec;
+        row.append(name, spec);
+        return row;
+      }),
+    );
   }
 
   function getShippingFee(productAmount) {
@@ -157,7 +201,9 @@
   }
   const shortDescription = document.querySelector('[data-product-short-description]');
   if (shortDescription) {
-    if (product.shortDescription) {
+    if (setItems.length) {
+      shortDescription.hidden = true;
+    } else if (product.shortDescription) {
       shortDescription.textContent = product.shortDescription;
     } else {
       shortDescription.hidden = true;
@@ -189,7 +235,12 @@
   function renderPrice() {
     priceContainer.replaceChildren();
     if (selectedOption) {
-      appendOptionPrice(selectedOption);
+      if (Number.isFinite(selectedOption.price)) appendOptionPrice(selectedOption);
+      else {
+        const pendingPrice = document.createElement('strong');
+        pendingPrice.textContent = '가격 준비 중';
+        priceContainer.append(pendingPrice);
+      }
       return;
     }
     if (defaultOption) {
@@ -252,9 +303,9 @@
 
     const applyOptionChange = () => {
       readSelectedOption();
-      optionToggle.textContent = selectedOption
-        ? `${selectedOption.label} — ${formatWon(selectedOption.price)}`
-        : '선택해 주세요';
+      optionToggle.textContent = selectedOption ? optionText(selectedOption) : '선택해 주세요';
+      renderSetComposition(selectedOption?.item ? [selectedOption.item] : []);
+      renderSetProductInfo(selectedOption?.item ? [selectedOption.item] : []);
       menu.querySelectorAll('[data-option-id]').forEach((choice) => {
         const selected = choice.dataset.optionId === selectedOption?.id;
         choice.classList.toggle('is-selected', selected);
@@ -271,7 +322,7 @@
     productOptions.forEach((option) => {
       const item = document.createElement('option');
       item.value = option.id;
-      item.textContent = `${option.label} — ${formatWon(option.price)}`;
+      item.textContent = optionText(option);
       optionSelect.append(item);
 
       const choice = document.createElement('button');
@@ -280,7 +331,7 @@
       choice.dataset.optionId = option.id;
       choice.setAttribute('role', 'option');
       choice.setAttribute('aria-selected', 'false');
-      choice.textContent = `${option.label} — ${formatWon(option.price)}`;
+      choice.textContent = optionText(option);
       choice.addEventListener('click', () => {
         optionSelect.value = option.id;
         applyOptionChange();
@@ -307,6 +358,7 @@
   }
 
   renderPrice();
+  renderSetComposition();
 
   const detailImages = document.querySelector('[data-product-detail-images]');
   const detailImagesSection = detailImages?.closest('.detail-images');
@@ -343,12 +395,17 @@
   }
 
   function imagePaths() {
-    const listed = [
-      product.thumbnail,
-      ...(Array.isArray(product.images) ? product.images : []),
-      ...(Array.isArray(product.cardNews) ? product.cardNews : []),
-    ].map((item) => (typeof item === 'string' ? item : item?.image));
-    return uniquePaths(listed);
+    const listed = isSetProduct()
+      ? [
+          ...(Array.isArray(product.images) ? product.images : []),
+          ...(Array.isArray(product.cardNews) ? product.cardNews : []),
+        ]
+      : [
+          product.thumbnail,
+          ...(Array.isArray(product.images) ? product.images : []),
+          ...(Array.isArray(product.cardNews) ? product.cardNews : []),
+        ];
+    return uniquePaths(listed.map((item) => (typeof item === 'string' ? item : item?.image)));
   }
 
   function createSlide(item, index, total) {
@@ -426,7 +483,7 @@
     if (slides.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'product-post-slide product-post-empty';
-      empty.textContent = '미디어 준비중';
+      empty.textContent = isSetProduct() ? '이미지 없음' : '미디어 준비중';
       track.append(empty);
       updatePostControls();
       return;
@@ -489,7 +546,7 @@
     quantity = Math.min(Math.max(Number.parseInt(nextQuantity, 10) || 1, 1), maximum);
     quantityInput.value = String(quantity);
     const unitPrice = getUnitPrice();
-    const pricePending = (hasOptions && !selectedOption) || (isDraft && unitPrice === null);
+    const pricePending = (hasOptions && !selectedOption) || !Number.isFinite(unitPrice);
     if (pricePending) {
       shippingStatus.hidden = true;
       totalElement.textContent = hasOptions && !selectedOption ? '선택해 주세요' : '가격 준비 중';
@@ -581,7 +638,7 @@
 
     const buyNow = (event) => {
       if (!requireOption()) return;
-      if (getUnitPrice() === null) {
+      if (!Number.isFinite(getUnitPrice())) {
         const message = '가격 준비 중인 상품입니다.';
         actionMessage.textContent = message;
         window.YEOSU_UI?.showMessage(message, 'info');
@@ -598,7 +655,7 @@
 
     const addToCart = (event) => {
       if (!requireOption()) return;
-      if (getUnitPrice() === null) {
+      if (!Number.isFinite(getUnitPrice())) {
         const message = '가격 준비 중인 상품입니다.';
         actionMessage.textContent = message;
         window.YEOSU_UI?.showMessage(message, 'info');
@@ -664,27 +721,21 @@
     ['importDeclaration', '수입신고 여부', '수입식품에 해당할 때'],
     ['consumerSafetyNotice', '소비자 안전 주의사항', '해당 제품에 적용되는 주의사항'],
   ];
-  const productInfoContainer = document.querySelector('[data-product-info]');
-  const appendInfoRow = (label, value) => {
+  const productInfoSection = document.querySelector('[data-standard-product-info]');
+  const catalogProducts = store.products ?? [];
+
+  const appendInfoRow = (container, label, value) => {
     const row = document.createElement('div');
     const term = document.createElement('dt');
     const description = document.createElement('dd');
     term.textContent = label;
     description.textContent = value;
     row.append(term, description);
-    productInfoContainer.append(row);
+    container.append(row);
   };
 
-  if (product.productInfoSheet?.rows) {
-    product.productInfoSheet.rows.forEach(([label, value]) => appendInfoRow(label, value));
-  } else {
-    productInfoRows.forEach(([key, label, fallback]) => {
-      appendInfoRow(label, product.productInfo?.[key] || fallback);
-    });
-  }
-
-  const nutrition = product.productInfoSheet?.nutrition;
-  if (nutrition) {
+  const appendNutrition = (afterElement, nutrition) => {
+    if (!nutrition || !afterElement) return;
     const section = document.createElement('section');
     section.className = 'nutrition-facts';
     const heading = document.createElement('h3');
@@ -719,7 +770,50 @@
     }
     table.append(caption, head, body);
     section.append(heading, table);
-    productInfoContainer.insertAdjacentElement('afterend', section);
+    afterElement.insertAdjacentElement('afterend', section);
+  };
+
+  const fillProductInfo = (container, sourceProduct) => {
+    if (sourceProduct.productInfoSheet?.rows) {
+      sourceProduct.productInfoSheet.rows.forEach(([label, value]) => appendInfoRow(container, label, value));
+    } else {
+      productInfoRows.forEach(([key, label, fallback]) => {
+        appendInfoRow(container, label, sourceProduct.productInfo?.[key] || fallback);
+      });
+    }
+    appendNutrition(container, sourceProduct.productInfoSheet?.nutrition);
+  };
+
+  const findSetComponentProduct = (item) => {
+    if (item?.productId) {
+      return catalogProducts.find((entry) => entry.id === item.productId) ?? null;
+    }
+    return catalogProducts.find((entry) => entry.name === item?.name) ?? null;
+  };
+
+  function renderSetProductInfo(extraItems = []) {
+    if (!productInfoSection || !setItems.length) return;
+    productInfoSection.replaceChildren();
+    [...setItems, ...extraItems].forEach((item) => {
+      const sourceProduct = findSetComponentProduct(item);
+      if (!sourceProduct?.productInfoSheet && !sourceProduct?.productInfo) return;
+      const block = document.createElement('section');
+      block.className = 'set-product-info';
+      const heading = document.createElement('h2');
+      heading.textContent = item.spec ? `${item.name} ${item.spec}` : item.name;
+      const list = document.createElement('dl');
+      list.className = 'product-notice';
+      block.append(heading, list);
+      productInfoSection.append(block);
+      fillProductInfo(list, sourceProduct);
+    });
+  }
+
+  if (setItems.length) {
+    renderSetProductInfo();
+  } else {
+    const productInfoContainer = document.querySelector('[data-product-info]');
+    fillProductInfo(productInfoContainer, product);
   }
 
   function initProductBackButton() {
