@@ -1080,81 +1080,33 @@ button.set-card {
 }
 
 .set-sale-amount {
-  position: relative;
   display: inline-block;
-  overflow: hidden;
-  animation: set-sale-price-pulse 1.5s ease-in-out infinite;
+  color: #b42318;
+  background-image: linear-gradient(
+    90deg,
+    #b42318 0%,
+    #b42318 38%,
+    #ff8a78 50%,
+    #b42318 62%,
+    #b42318 100%
+  );
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: set-sale-text-shine 1.8s ease-in-out infinite;
 }
 
-.set-sale-amount::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 42%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
-  transform: translateX(-160%);
-  animation: set-sale-shine 2.2s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.set-sale-price::before,
-.set-sale-price::after {
-  content: "✦";
-  position: absolute;
-  color: #e8c15a;
-  font-size: 11px;
-  line-height: 1;
-  pointer-events: none;
-  animation: set-spark 1.7s ease-in-out infinite;
-}
-
-.set-sale-price::before {
-  top: -7px;
-  right: 18px;
-}
-
-.set-sale-price::after {
-  bottom: 2px;
-  right: -10px;
-  font-size: 9px;
-  animation-delay: 0.55s;
-}
-
-@keyframes set-sale-shine {
+@keyframes set-sale-text-shine {
   0%,
-  18% {
-    transform: translateX(-160%);
+  22% {
+    background-position: 100% 0;
   }
 
-  62%,
+  72%,
   100% {
-    transform: translateX(280%);
-  }
-}
-
-@keyframes set-spark {
-  0%,
-  100% {
-    opacity: 0.15;
-    transform: scale(0.7);
-  }
-
-  40% {
-    opacity: 1;
-    transform: scale(1.18);
-  }
-}
-
-@keyframes set-sale-price-pulse {
-  0%,
-  100% {
-    filter: brightness(1);
-  }
-
-  50% {
-    filter: brightness(1.28);
+    background-position: -20% 0;
   }
 }
 
