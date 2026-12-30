@@ -277,14 +277,14 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=49" />
+  <link rel="stylesheet" href="../css/style.css?v=62" />
   <link rel="preload" as="video" href="../assets/video/hero.mp4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" />
   <link rel="stylesheet" href="../css/product.css?v=77" />
   <link rel="stylesheet" href="../css/cart.css?v=6" />
-  <link rel="stylesheet" href="./css/mobile.css?v=72" />
+  <link rel="stylesheet" href="./css/mobile.css?v=83" />
   <script>window.YEOSU_ASSET_ROOT = "../";</script>
   <script>document.documentElement.classList.add("hero-typing-pending");setTimeout(function(){document.documentElement.classList.remove("hero-typing-pending");},4000);</script>
 </head>
@@ -339,27 +339,42 @@
     </section>
 
     <section class="set-banner" aria-label="세트 메뉴">
-      <button class="set-card" type="button" data-set-open>
+      <button class="set-card" type="button" data-set-open aria-label="A 설날 효도 한상 세트, 정가 172,000원, 할인가 162,000원">
         <span class="set-tile">
-          <span class="set-tile-name">A 설날 효도 한상 세트</span>
-          <img src="../assets/images/sets/set-1.jpg" alt="A 설날 효도 한상 세트" />
-          <span class="set-tile-price">160,000원</span>
+          <img src="../assets/images/sets/set-1.jpg?v=2" alt="A 설날 효도 한상 세트" />
+          <span class="set-tile-price is-sale">
+            <s>172,000원</s>
+            <strong class="set-sale-price">
+              <em class="set-sale-badge">설날 특가</em>
+              <span class="set-sale-amount">162,000원</span>
+            </strong>
+          </span>
         </span>
       </button>
-      <div class="set-card">
+      <button class="set-card" type="button" data-set-open aria-label="B 설날 밥도둑 4종 세트, 정가 137,000원, 할인가 127,000원">
         <span class="set-tile">
-          <span class="set-tile-name">B 설날 밥도둑 4종 세트</span>
-          <img src="../assets/images/sets/set-2.jpg" alt="B 설날 밥도둑 4종 세트" />
-          <span class="set-tile-price">130,000원</span>
+          <img src="../assets/images/sets/set-2.jpg?v=2" alt="B 설날 밥도둑 4종 세트" />
+          <span class="set-tile-price is-sale">
+            <s>137,000원</s>
+            <strong class="set-sale-price">
+              <em class="set-sale-badge">설날 특가</em>
+              <span class="set-sale-amount">127,000원</span>
+            </strong>
+          </span>
         </span>
-      </div>
-      <div class="set-card">
+      </button>
+      <button class="set-card" type="button" data-set-open aria-label="C 설날 감사 실속 세트, 정가 96,000원, 할인가 86,000원">
         <span class="set-tile">
-          <span class="set-tile-name">C 설날 감사 실속 세트</span>
-          <img src="../assets/images/sets/set-3.jpg" alt="C 설날 감사 실속 세트" />
-          <span class="set-tile-price">80,000원</span>
+          <img src="../assets/images/sets/set-3.jpg?v=2" alt="C 설날 감사 실속 세트" />
+          <span class="set-tile-price is-sale">
+            <s>96,000원</s>
+            <strong class="set-sale-price">
+              <em class="set-sale-badge">설날 특가</em>
+              <span class="set-sale-amount">86,000원</span>
+            </strong>
+          </span>
         </span>
-      </div>
+      </button>
     </section>
 
     <!-- SIGNATURE PRODUCTS -->
@@ -499,7 +514,7 @@
           </tr>
         </tbody>
       </table>
-      <p class="set-window-note"><s>160,000원</s> <strong>144,000원</strong></p>
+      <p class="set-window-note"><s>172,000원</s> <strong>162,000원</strong></p>
       <div class="product-purchase set-purchase" data-set-purchase>
         <div class="quantity-field">
           <span>수량</span>
@@ -751,7 +766,7 @@
   <!-- Placeholder anchors for future pages / modules -->
   <div id="company-detail" hidden></div>
 
-  <script src="../js/products.js?v=20261228a"></script>
+  <script src="../js/products.js?v=20261230a"></script>
   <script src="../js/store-config.js?v=7"></script>
   <script src="../js/firebase/firebase-config.js"></script>
   <script src="../js/services/product-service.js?v=2"></script>
@@ -760,7 +775,7 @@
   <script src="../js/payment-public.js?v=2"></script>
   <script src="../js/services/order-service.js?v=37"></script>
   <script src="../js/services/payment-service.js?v=2"></script>
-  <script src="../js/main.js?v=16"></script>
+  <script src="../js/main.js?v=17"></script>
   <script src="../js/certificate-slider.js?v=8"></script>
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" data-postcode-script></script>
   <script src="../js/order-flow.js?v=63"></script>

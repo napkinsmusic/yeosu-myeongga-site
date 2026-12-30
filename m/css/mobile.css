@@ -855,7 +855,7 @@ button.set-card {
 .set-tile {
   position: relative;
   display: grid;
-  grid-template-rows: auto auto auto;
+  grid-template-rows: auto auto;
   width: 100%;
   padding: 0;
   border: 0;
@@ -886,12 +886,41 @@ button.set-card {
 }
 
 .set-tile-price {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
   min-height: 56px;
   padding: 6px 10px 14px;
   font-size: 28px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.set-tile-price s {
+  color: #8a8a8a;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.set-tile-price strong {
+  color: #b42318;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.set-sale-price {
+  gap: 6px;
+}
+
+.set-sale-badge {
+  font-size: 11px;
+  padding: 0.24em 0.5em 0.26em;
 }
 
 .set-tile img {

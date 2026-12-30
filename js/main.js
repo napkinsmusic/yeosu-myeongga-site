@@ -485,35 +485,56 @@ function initSetTiles() {
 initSetTiles();
 
 function initSetWindow() {
-  const openButton = document.querySelector('[data-set-open]');
-  const panel = document.querySelector('[data-set-window]');
-  if (!openButton || !panel) return;
+  const openButtons = document.querySelectorAll('[data-set-open]');
+  if (!openButtons.length) return;
 
-  const closeButton = panel.querySelector('[data-set-close]');
-
-  const open = () => {
-    panel.hidden = false;
-    document.body.classList.add('no-scroll');
-    closeButton?.focus();
+  const closeSoon = () => {
+    const modal = document.querySelector('[data-set-soon-modal]');
+    if (!modal?.classList.contains('is-open')) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.inert = true;
+    modal.returnFocus?.focus?.({ preventScroll: true });
   };
 
-  const close = () => {
-    panel.hidden = true;
-    document.body.classList.remove('no-scroll');
-    openButton.focus();
+  const openSoon = (trigger) => {
+    let modal = document.querySelector('[data-set-soon-modal]');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.className = 'payment-soon-modal';
+      modal.setAttribute('data-set-soon-modal', '');
+      modal.setAttribute('aria-hidden', 'true');
+      modal.inert = true;
+      modal.innerHTML = `
+        <div class="payment-soon-dialog" role="dialog" aria-modal="true" aria-labelledby="set-soon-title">
+          <button class="sms-modal-close" type="button" aria-label="닫기" data-set-soon-close>×</button>
+          <h2 id="set-soon-title">상품 정보를 준비 중입니다.</h2>
+          <button class="payment-soon-dismiss" type="button" data-set-soon-close>닫기</button>
+        </div>
+      `;
+      document.body.append(modal);
+      modal.querySelectorAll('[data-set-soon-close]').forEach((button) => {
+        button.addEventListener('click', closeSoon);
+      });
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) closeSoon();
+      });
+      window.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !modal.classList.contains('is-open')) return;
+        event.stopImmediatePropagation();
+        closeSoon();
+      }, true);
+    }
+
+    modal.returnFocus = trigger || document.activeElement;
+    modal.inert = false;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    modal.querySelector('[data-set-soon-close]')?.focus({ preventScroll: true });
   };
 
-  openButton.addEventListener('click', open);
-  panel.querySelectorAll('[data-set-close]').forEach((button) => {
-    button.addEventListener('click', close);
-  });
-  panel.addEventListener('click', (event) => {
-    if (event.target === panel) close();
-  });
-  window.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || panel.hidden) return;
-    if (document.querySelector('[data-order-step-modal]')?.classList.contains('is-open')) return;
-    close();
+  openButtons.forEach((button) => {
+    button.addEventListener('click', (event) => openSoon(event.currentTarget));
   });
 }
 
