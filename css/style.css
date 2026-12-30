@@ -1065,10 +1065,8 @@ button.set-card {
 }
 
 .set-sale-badge {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  overflow: hidden;
   padding: 0.32em 0.62em;
   border-radius: 999px;
   background: #c41e12;
@@ -1079,26 +1077,13 @@ button.set-card {
   letter-spacing: 0.04em;
   line-height: 1;
   white-space: nowrap;
-  animation: set-sale-flash 5.4s ease-in-out infinite;
-}
-
-.set-sale-badge::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 55%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
-  transform: translateX(-180%);
-  animation: popular-glint 4.6s ease-in-out infinite;
-  pointer-events: none;
 }
 
 .set-sale-amount {
   position: relative;
   display: inline-block;
   overflow: hidden;
+  animation: set-sale-price-pulse 1.5s ease-in-out infinite;
 }
 
 .set-sale-amount::after {
@@ -1107,10 +1092,10 @@ button.set-card {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
   transform: translateX(-160%);
-  animation: set-sale-shine 9.6s ease-in-out infinite;
+  animation: set-sale-shine 2.2s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -1122,7 +1107,7 @@ button.set-card {
   font-size: 11px;
   line-height: 1;
   pointer-events: none;
-  animation: set-spark 6.4s ease-in-out infinite;
+  animation: set-spark 1.7s ease-in-out infinite;
 }
 
 .set-sale-price::before {
@@ -1134,16 +1119,16 @@ button.set-card {
   bottom: 2px;
   right: -10px;
   font-size: 9px;
-  animation-delay: 2.2s;
+  animation-delay: 0.55s;
 }
 
 @keyframes set-sale-shine {
   0%,
-  55% {
+  18% {
     transform: translateX(-160%);
   }
 
-  85%,
+  62%,
   100% {
     transform: translateX(280%);
   }
@@ -1152,44 +1137,24 @@ button.set-card {
 @keyframes set-spark {
   0%,
   100% {
-    opacity: 0.2;
+    opacity: 0.15;
     transform: scale(0.7);
   }
 
   40% {
     opacity: 1;
-    transform: scale(1.15);
+    transform: scale(1.18);
   }
 }
 
-@keyframes set-sale-flash {
+@keyframes set-sale-price-pulse {
   0%,
   100% {
-    background-color: #c41e12;
-    color: #fff;
-    box-shadow: 0 0 0 rgba(255, 210, 80, 0);
     filter: brightness(1);
   }
 
-  28% {
-    background-color: #f0c14b;
-    color: #7a1a12;
-    box-shadow: 0 0 16px 2px rgba(255, 220, 110, 0.95);
-    filter: brightness(1.2);
-  }
-
-  52% {
-    background-color: #ff4d38;
-    color: #fff;
-    box-shadow: 0 0 12px rgba(255, 80, 60, 0.8);
-    filter: brightness(1.12);
-  }
-
-  76% {
-    background-color: #ffe08a;
-    color: #8a1f14;
-    box-shadow: 0 0 18px 3px rgba(255, 232, 150, 1);
-    filter: brightness(1.25);
+  50% {
+    filter: brightness(1.28);
   }
 }
 
