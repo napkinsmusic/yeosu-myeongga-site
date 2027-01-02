@@ -493,6 +493,11 @@
       },
     },
     'prawn-jang': {
+      images: [
+        assetUrl('./assets/images/products/새우대하장 2.jpg'),
+        assetUrl('./assets/images/products/새우대하장 3.jpg'),
+        assetUrl('./assets/images/products/새우대하장 4.jpg'),
+      ],
       options: [
         { id: '200g', label: '200g (5마리)', price: 10000 },
         { id: '500g', label: '500g (9마리)', price: 25000 },
@@ -542,6 +547,11 @@
       },
     },
     'abalone-jangjorim': {
+      images: [
+        assetUrl('./assets/images/products/전복 장조림 2.jpg'),
+        assetUrl('./assets/images/products/전복 장조림 3.jpg'),
+        assetUrl('./assets/images/products/전복 장조림 4.jpg'),
+      ],
       options: [
         { id: '200g', label: '200g (4마리, 간장 포함)', price: 10000 },
         { id: '500g', label: '500g (10마리, 간장 포함)', price: 30000 },
