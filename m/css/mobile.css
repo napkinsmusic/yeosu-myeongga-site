@@ -327,7 +327,7 @@ body:has(.product-page) > main {
 
 body:has(.product-page) .site-header {
   height: var(--product-header-h);
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   padding: env(safe-area-inset-top, 0px) 12px 0;
   background: #fff;
@@ -1222,4 +1222,20 @@ body:has([data-set-window]:not([hidden])) .cart-fab {
 
 .hero-copy-rest {
   opacity: 0;
+}
+
+.site-header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+body .product-back,
+body .page-back {
+  position: fixed;
+  z-index: 60;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  transform: none;
 }
