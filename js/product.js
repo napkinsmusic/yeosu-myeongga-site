@@ -377,6 +377,7 @@
   const assetUrl = window.YEOSU_ASSET_URL || ((path) => path);
 
   async function findExistingVideo() {
+    if (product.hideGalleryVideo) return '';
     const candidates = uniquePaths([
       product.video,
       assetUrl(`./assets/video/products/${product.name}.mp4`),
@@ -462,10 +463,10 @@
   function updatePostControls() {
     const count = track.children.length;
     const multiple = count > 1;
-    prevButton.hidden = !multiple;
+    prevButton.hidden = true;
     nextButton.hidden = !multiple;
     dots.hidden = !multiple;
-    if (hintButton) hintButton.hidden = multiple && activeIndex >= count - 1;
+    if (hintButton) hintButton.hidden = activeIndex > 0;
     prevButton.disabled = activeIndex <= 0;
     nextButton.disabled = activeIndex >= count - 1;
     [...track.children].forEach((slide, index) => {
@@ -870,34 +871,5 @@
     });
   }
 
-  function initPhotoLogoFade() {
-    if (!document.body.classList.contains('has-photo-logo')) return;
-    const logo = document.querySelector('.site-header .brand-logo');
-    const photo = document.querySelector('[data-product-post]');
-    if (!logo || !photo) return;
-
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const rect = photo.getBoundingClientRect();
-      const fadeDistance = Math.max(90, Math.min(180, rect.height * 0.3));
-      const opacity = Math.max(0, Math.min(1, rect.bottom / fadeDistance));
-      logo.style.opacity = String(opacity);
-      logo.style.visibility = opacity < 0.02 ? 'hidden' : 'visible';
-      logo.style.pointerEvents = opacity < 0.08 ? 'none' : '';
-    };
-
-    const requestUpdate = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
-  }
-
   initProductBackButton();
-  initPhotoLogoFade();
 })();

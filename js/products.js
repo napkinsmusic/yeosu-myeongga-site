@@ -352,6 +352,11 @@
     'steamed-barley-gulbi': {
       name: '보리굴비',
       nameNote: '(스팀으로 찐)',
+      images: [
+        assetUrl('./assets/images/products/스팀으로 찐 보리굴비 2.jpg'),
+        assetUrl('./assets/images/products/스팀으로 찐 보리굴비 3.jpg'),
+        assetUrl('./assets/images/products/스팀으로 찐 보리굴비 4.jpg'),
+      ],
       options: [
         { id: '1pc', label: '1마리', price: 15000 },
         { id: '5pc-kimchi', label: '5마리 + 갓김치 1Kg', price: 75000 },
@@ -783,6 +788,11 @@
       },
     },
     'dolsan-gat-kimchi': {
+      images: [
+        assetUrl('./assets/images/products/돌산 갓김치 2.jpg'),
+        assetUrl('./assets/images/products/돌산 갓김치 3.jpg'),
+        assetUrl('./assets/images/products/돌산 갓김치 4.jpg'),
+      ],
       options: [
         { id: '1kg', label: '1Kg', price: 10000 },
       ],
@@ -822,6 +832,12 @@
       },
     },
     'blue-crab-soy-gejang': {
+      hideGalleryVideo: true,
+      images: [
+        `${assetUrl('./assets/images/products/꽃게 간장게장 2.jpg')}?v=20270103a`,
+        `${assetUrl('./assets/images/products/꽃게 간장게장 3.jpg')}?v=20270103b`,
+        `${assetUrl('./assets/images/products/꽃게 간장게장 4.jpg')}?v=20270103c`,
+      ],
       storageMethod: '냉장보관',
       options: [
         { id: '1-3kg', label: '1.3Kg', price: 45000 },

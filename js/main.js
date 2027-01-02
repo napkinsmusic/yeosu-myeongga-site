@@ -266,6 +266,16 @@ function initHeroLogoFade() {
   apply(targetOpacity());
   window.addEventListener('scroll', start, { passive: true });
   window.addEventListener('resize', start);
+  window.addEventListener('pageshow', () => {
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (navigation?.type !== 'back_forward') return;
+    window.scrollTo(0, 0);
+    apply(1);
+    window.requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      apply(targetOpacity());
+    });
+  });
 }
 
 initHeroLogoFade();

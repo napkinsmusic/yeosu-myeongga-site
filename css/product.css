@@ -26,6 +26,20 @@
 .product-gallery {
   align-self: start;
   width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 980px) {
+  .product-overview {
+    width: min(calc(100% - 32px), 760px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 12px;
+  }
+
+  .product-purchase {
+    position: static;
+  }
 }
 
 .product-post {
@@ -112,7 +126,7 @@
 }
 
 .product-post-arrow.prev {
-  left: 14px;
+  display: none;
 }
 
 .product-post-arrow.next {
