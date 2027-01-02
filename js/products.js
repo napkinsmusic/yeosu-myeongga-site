@@ -144,6 +144,10 @@
     return assetUrl(`./assets/video/products/${name}.mp4`);
   }
 
+  function namedSetMenuImage(fileName) {
+    return assetUrl(`./assets/set_menu_image/${fileName}`);
+  }
+
   let productNumber = 0;
   const products = productGroups.flatMap((group, groupIndex) =>
     group.names.map((name, displayOrder) => {
@@ -242,18 +246,19 @@
     price: 162000,
     originalPrice: 172000,
     salePrice: 162000,
-    description: '꽃게 간장게장 2.5kg, 새우장 500g (약 9마리), 조기 3미, 돌산 갓김치 1kg, 고추장굴비 1개 (100g), 백명란 1개',
-    shortDescription: '꽃게 간장게장 2.5kg, 새우장 500g (약 9마리), 조기 3미, 돌산 갓김치 1kg, 고추장굴비 1개 (100g), 백명란 1개',
+    description: '꽃게 간장게장 2.5kg, 새우장 500g (약 9마리), 조기 3미, 돌산 갓김치 1kg, 고추장굴비 1개 (100g), 백명란 1개 (200g)',
+    shortDescription: '꽃게 간장게장 2.5kg, 새우장 500g (약 9마리), 조기 3미, 돌산 갓김치 1kg, 고추장굴비 1개 (100g), 백명란 1개 (200g)',
     setLead: '총 6종',
     setItems: [
       { name: '꽃게 간장게장', spec: '2.5kg', image: '꽃게 간장게장.webp', productId: 'blue-crab-soy-gejang' },
-      { name: '새우장', spec: '500g (약 9마리)', image: '새우대하장.webp', productId: 'prawn-jang' },
-      { name: '조기', spec: '3미', image: '조기.webp', productId: 'tilefish' },
+      { name: '새우장', spec: '500g (약 9마리)', image: '새우장 9마리.jpg', productId: 'prawn-jang' },
+      { name: '조기', spec: '3미', image: '조기 3미.jpg', productId: 'tilefish' },
       { name: '돌산 갓김치', spec: '1kg', image: '돌산 갓김치.webp', productId: 'dolsan-gat-kimchi' },
       { name: '고추장굴비', spec: '1개 (100g)', image: '고추장 굴비.webp', productId: 'gochujang-gulbi' },
-      { name: '백명란', spec: '1개', image: '백명란.webp', productId: 'pollack-roe' },
+      { name: '백명란', spec: '1개 (200g)', image: '백명란.webp', productId: 'pollack-roe' },
     ],
-    images: [],
+    images: [namedSetMenuImage('효도 세트.png')],
+    media: [namedSetMenuImage('효도 세트.png')],
     thumbnail: namedProductImage('꽃게 간장게장'),
     video: '',
     stock: null,
@@ -283,11 +288,12 @@
     setLead: '총 4종',
     setItems: [
       { name: '꽃게 간장게장', spec: '2.5kg', image: '꽃게 간장게장.webp', productId: 'blue-crab-soy-gejang' },
-      { name: '조기', spec: '3미', image: '조기.webp', productId: 'tilefish' },
+      { name: '조기', spec: '3미', image: '조기 3미.jpg', productId: 'tilefish' },
       { name: '고추장굴비', spec: '1개 (100g)', image: '고추장 굴비.webp', productId: 'gochujang-gulbi' },
       { name: '돌산 갓김치', spec: '1kg', image: '돌산 갓김치.webp', productId: 'dolsan-gat-kimchi' },
     ],
-    images: [],
+    images: [namedSetMenuImage('밥도둑 세트.png')],
+    media: [namedSetMenuImage('밥도둑 세트.png')],
     thumbnail: namedProductImage('꽃게 간장게장'),
     video: '',
     stock: null,
@@ -317,10 +323,11 @@
     setLead: '총 3종',
     setItems: [
       { name: '새우장', spec: '1kg (17마리 이상)', image: '새우대하장.webp', productId: 'prawn-jang' },
-      { name: '조기', spec: '3미', image: '조기.webp', productId: 'tilefish' },
+      { name: '조기', spec: '3미', image: '조기 3미.jpg', productId: 'tilefish' },
       { name: '돌산 갓김치', spec: '1kg', image: '돌산 갓김치.webp', productId: 'dolsan-gat-kimchi' },
     ],
-    images: [],
+    images: [namedSetMenuImage('실속세트.png')],
+    media: [namedSetMenuImage('실속세트.png')],
     thumbnail: namedProductImage('새우대하장'),
     video: '',
     stock: null,

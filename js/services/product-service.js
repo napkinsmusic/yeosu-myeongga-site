@@ -95,6 +95,10 @@
           setLead: product.setLead || local.setLead,
           setItems: Array.isArray(local.setItems) && local.setItems.length ? local.setItems : product.setItems,
           options: Array.isArray(local.options) && local.options.length ? local.options : product.options,
+          images: Array.isArray(product.images) && product.images.length
+            ? product.images
+            : (Array.isArray(local.images) ? local.images : []),
+          media: Array.isArray(local.media) && local.media.length ? local.media : product.media,
         };
       });
       const missingSets = localSets.filter(

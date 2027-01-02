@@ -369,6 +369,7 @@
   const dots = document.querySelector('[data-product-post-dots]');
   const prevButton = document.querySelector('[data-post-prev]');
   const nextButton = document.querySelector('[data-post-next]');
+  const hintButton = document.querySelector('[data-post-hint]');
   let activeIndex = 0;
 
   const uniquePaths = (paths) => paths.filter((path, index, allPaths) => path && allPaths.indexOf(path) === index);
@@ -394,18 +395,30 @@
     return '';
   }
 
+  function isVideoPath(src) {
+    return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(String(src).split('#')[0]);
+  }
+
+  function mediaPath(item) {
+    if (!item) return '';
+    if (typeof item === 'string') return item;
+    return item.src || item.image || item.video || '';
+  }
+
   function imagePaths() {
-    const listed = isSetProduct()
-      ? [
-          ...(Array.isArray(product.images) ? product.images : []),
-          ...(Array.isArray(product.cardNews) ? product.cardNews : []),
-        ]
-      : [
-          product.thumbnail,
-          ...(Array.isArray(product.images) ? product.images : []),
-          ...(Array.isArray(product.cardNews) ? product.cardNews : []),
-        ];
-    return uniquePaths(listed.map((item) => (typeof item === 'string' ? item : item?.image)));
+    const listed = Array.isArray(product.media) && product.media.length
+      ? product.media
+      : isSetProduct()
+        ? [
+            ...(Array.isArray(product.images) ? product.images : []),
+            ...(Array.isArray(product.cardNews) ? product.cardNews : []),
+          ]
+        : [
+            product.thumbnail,
+            ...(Array.isArray(product.images) ? product.images : []),
+            ...(Array.isArray(product.cardNews) ? product.cardNews : []),
+          ];
+    return uniquePaths(listed.map(mediaPath));
   }
 
   function createSlide(item, index, total) {
@@ -452,6 +465,7 @@
     prevButton.hidden = !multiple;
     nextButton.hidden = !multiple;
     dots.hidden = !multiple;
+    if (hintButton) hintButton.hidden = !multiple || activeIndex >= count - 1;
     prevButton.disabled = activeIndex <= 0;
     nextButton.disabled = activeIndex >= count - 1;
     [...track.children].forEach((slide, index) => {
@@ -473,10 +487,19 @@
   }
 
   async function renderProductPost() {
-    const slides = [];
-    imagePaths().forEach((src) => {
-      slides.push({ type: 'image', src });
-    });
+    const photoSlides = [];
+    const videoSlides = [];
+    const addSlide = (src) => {
+      if (!src) return;
+      const bucket = isVideoPath(src) ? videoSlides : photoSlides;
+      if (photoSlides.some((slide) => slide.src === src) || videoSlides.some((slide) => slide.src === src)) return;
+      bucket.push({ type: isVideoPath(src) ? 'video' : 'image', src });
+    };
+
+    imagePaths().forEach(addSlide);
+    if (!isSetProduct()) addSlide(await findExistingVideo());
+
+    const slides = [...photoSlides, ...videoSlides];
 
     track.replaceChildren();
     dots.replaceChildren();
@@ -514,6 +537,7 @@
 
   prevButton.addEventListener('click', () => goToSlide(activeIndex - 1));
   nextButton.addEventListener('click', () => goToSlide(activeIndex + 1));
+  hintButton?.addEventListener('click', () => goToSlide(activeIndex + 1));
   post.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowRight') {
       event.preventDefault();
