@@ -465,7 +465,7 @@
     prevButton.hidden = !multiple;
     nextButton.hidden = !multiple;
     dots.hidden = !multiple;
-    if (hintButton) hintButton.hidden = !multiple || activeIndex >= count - 1;
+    if (hintButton) hintButton.hidden = multiple && activeIndex >= count - 1;
     prevButton.disabled = activeIndex <= 0;
     nextButton.disabled = activeIndex >= count - 1;
     [...track.children].forEach((slide, index) => {
@@ -537,7 +537,18 @@
 
   prevButton.addEventListener('click', () => goToSlide(activeIndex - 1));
   nextButton.addEventListener('click', () => goToSlide(activeIndex + 1));
-  hintButton?.addEventListener('click', () => goToSlide(activeIndex + 1));
+  hintButton?.addEventListener('click', () => {
+    if (track.children.length > 1) {
+      goToSlide(activeIndex + 1);
+      return;
+    }
+    const purchase = document.querySelector('.product-purchase');
+    if (!purchase) return;
+    const header = document.querySelector('.site-header');
+    const offset = (header?.getBoundingClientRect().height || 0) + 8;
+    const top = purchase.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+  });
   post.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowRight') {
       event.preventDefault();
